@@ -1,0 +1,112 @@
+# Project NOMAD en macOS (Apple Silicon o Intel).
+# Lo usa install/nomad_macos.sh, que genera el archivo de variables. Guía: install/macos.md
+#
+# Diferencias con management_compose.yaml, que es para Linux:
+#   - El panel se construye desde este código, para el procesador del Mac: la imagen
+#     oficial solo existe para amd64 y no trae el español.
+#   - No incluye el actualizador. Reemplazaría esta versión por la oficial; al no montar
+#     /app/update-shared, el panel sabe que no está y no ofrece instalarla.
+#   - No incluye el lector de discos, que necesita el sistema de archivos de Linux.
+#   - El panel y los registros solo se abren desde este Mac (127.0.0.1): NOMAD no pide
+#     contraseña y controla Docker.
+name: project-nomad
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  admin:
+    build:
+      context: ..
+      args:
+        VERSION: ${NOMAD_VERSION:-dev}
+    image: project-nomad-macos:local
+    pull_policy: never
+    container_name: nomad_admin
+    logging: *default-logging
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${NOMAD_PORT:-8080}:8080"
+    volumes:
+      - ${NOMAD_HOME:?Falta NOMAD_HOME}/storage:/app/storage
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      HOST: 0.0.0.0
+      LOG_LEVEL: info
+      URL: http://localhost:${NOMAD_PORT:-8080}
+      APP_KEY: ${APP_KEY:?Falta APP_KEY}
+      NOMAD_STORAGE_PATH: ${NOMAD_HOME}/storage
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: nomad
+      DB_NAME: nomad
+      DB_USER: nomad_user
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD}
+      DB_SSL: "false"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 90s
+
+  dozzle:
+    image: amir20/dozzle:v10.0
+    container_name: nomad_dozzle
+    logging: *default-logging
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9999:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      DOZZLE_ENABLE_ACTIONS: "false"
+      DOZZLE_ENABLE_SHELL: "false"
+
+  mysql:
+    image: mysql:8.0
+    container_name: nomad_mysql
+    logging: *default-logging
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: nomad
+      MYSQL_USER: nomad_user
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # Volumen de Docker y no carpeta del Mac: MySQL falla con carpetas compartidas.
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    container_name: nomad_redis
+    logging: *default-logging
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql-data:
+  redis-data:
