@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useMemo, useEffect } from 'react'
 import { Head, Link, router } from '@inertiajs/react'
+import { Trans, useTranslation } from 'react-i18next'
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from '@headlessui/react'
 import AppLayout from '~/layouts/AppLayout'
 import StyledButton from '~/components/StyledButton'
@@ -55,21 +56,6 @@ const ROUTE_OPTIONS = [
   'TRANSDERMAL',
   'DENTAL',
 ] as const
-
-/** Friendly "form" label for a route value (how you take it), plainer than the raw route. */
-const ROUTE_FRIENDLY: Record<string, string> = {
-  ORAL: 'Oral (pill, liquid)',
-  TOPICAL: 'Topical (cream, gel)',
-  OPHTHALMIC: 'Eye drops',
-  OTIC: 'Ear drops',
-  NASAL: 'Nasal spray',
-  INHALATION: 'Inhaler',
-  SUBLINGUAL: 'Under the tongue',
-  RECTAL: 'Rectal',
-  VAGINAL: 'Vaginal',
-  TRANSDERMAL: 'Skin patch',
-  DENTAL: 'Dental',
-}
 
 const DEBOUNCE_MS = 350
 const LIMIT = 50
@@ -129,7 +115,7 @@ function rankSituationDrugs(drugs: DrugSearchResult[]): DrugSearchResult[] {
  * first (P2 — the recognizable thing a user typed), then combination products.
  * Within a rank tier, larger groups (more products) come first.
  */
-function groupByIngredient(results: DrugSearchResult[]): IngredientGrouping[] {
+function groupByIngredient(results: DrugSearchResult[], otherLabel: string): IngredientGrouping[] {
   const map = new Map<string, IngredientGrouping>()
   for (const d of results) {
     const key = ingredientKey(d)
@@ -139,7 +125,7 @@ function groupByIngredient(results: DrugSearchResult[]): IngredientGrouping[] {
       const label = parts
         .map((p) => (p ? p.charAt(0) + p.slice(1).toLowerCase() : p))
         .join(' + ')
-      g = { key, label: label || 'Other', single: parts.length <= 1, products: [] }
+      g = { key, label: label || otherLabel, single: parts.length <= 1, products: [] }
       map.set(key, g)
     }
     g.products.push(d)
@@ -165,6 +151,10 @@ export default function DrugReferenceIndex({
   conditions,
   remediesEnabled = false,
 }: PageProps) {
+  const { t, i18n } = useTranslation()
+  /** Friendly "form" label for a route value (how you take it), plainer than the raw route. */
+  const routeLabel = (r: string) => t(`medical.index.routes.${r}`)
+
   // ── Tab 1: drug-name search ────────────────────────────────────────────────
   const [query, setQuery] = useState('')
   const [productType, setProductType] = useState<string | null>(null)
@@ -239,18 +229,18 @@ export default function DrugReferenceIndex({
         if (rt) params.set('route', rt)
         if (srt && srt !== 'relevance') params.set('sort', srt)
         const resp = await fetch(`/api/drug-reference/search?${params}`)
-        if (!resp.ok) throw new Error(`Search failed: HTTP ${resp.status}`)
+        if (!resp.ok) throw new Error(t('medical.index.searchFailedHttp', { status: resp.status }))
         const json = (await resp.json()) as { results: DrugSearchResult[] }
         const next = json.results ?? []
         setDrugResults(append ? (prev) => [...prev, ...next] : next)
         setHasMore(next.length === LIMIT)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Search failed')
+        setError(err instanceof Error ? err.message : t('medical.index.searchFailed'))
       } finally {
         setDrugLoading(false)
       }
     },
-    []
+    [t]
   )
 
   const runDrugSearch = useCallback(
@@ -287,7 +277,7 @@ export default function DrugReferenceIndex({
     searchDrugs(query, productType, route, sort, newOffset, true)
   }
 
-  const ingredientGroups = useMemo(() => groupByIngredient(drugResults), [drugResults])
+  const ingredientGroups = useMemo(() => groupByIngredient(drugResults, t('medical.group.other')), [drugResults, t])
   const drugNothing = drugSearched && !drugLoading && drugResults.length === 0
 
   // Auto-collapse the filter drawer once results land (keeps controls on top, tidy).
@@ -310,7 +300,7 @@ export default function DrugReferenceIndex({
         if (rt) params.set('route', rt)
         if (srt && srt !== 'relevance') params.set('sort', srt)
         const resp = await fetch(`/api/conditions/drugs?${params}`)
-        if (!resp.ok) throw new Error(`Search failed: HTTP ${resp.status}`)
+        if (!resp.ok) throw new Error(t('medical.index.searchFailedHttp', { status: resp.status }))
         const json = (await resp.json()) as ConditionDrugsResult
         setSitResults((prev) => ({
           ...prev,
@@ -322,11 +312,11 @@ export default function DrugReferenceIndex({
           },
         }))
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Search failed')
+        setError(err instanceof Error ? err.message : t('medical.index.searchFailed'))
         setSitResults((prev) => ({ ...prev, [c.slug]: { label: c.label, drugs: [], remedies: [], loading: false } }))
       }
     },
-    []
+    [t]
   )
 
   const toggleSituation = useCallback(
@@ -417,10 +407,7 @@ export default function DrugReferenceIndex({
   const handleResetIngest = async () => {
     if (resetting) return
     if (
-      !window.confirm(
-        'Restart the ingest? This clears the current (possibly stuck) ingest job and ' +
-          're-runs it from the already-downloaded files.'
-      )
+      !window.confirm(t('medical.index.confirmRestart'))
     ) {
       return
     }
@@ -456,34 +443,35 @@ export default function DrugReferenceIndex({
   if (isEmpty) {
     return (
       <AppLayout compact>
-        <Head title="Drug Reference" />
+        <Head title={t('medical.drugReference')} />
         <div className="p-4 max-w-4xl mx-auto">
           <PageHeader rowCount={rowCount} />
           <DrugDisclaimerModal open={showDisclaimer} onAcknowledge={() => setShowDisclaimer(false)} />
           <div className="border-2 border-dashed border-desert-stone-lighter rounded-2xl p-8 text-center bg-desert-white">
-            <p className="text-lg font-semibold mb-2 text-desert-green-darker">No FDA drug data yet</p>
+            <p className="text-lg font-semibold mb-2 text-desert-green-darker">
+              {t('medical.index.emptyTitle')}
+            </p>
             <p className="mb-6 opacity-70">
-              Download the openFDA drug-label dataset to enable offline search. Requires ~1.7 GB
-              compressed download (~8–10 GB after ingestion).
+              {t('medical.index.emptyBody')}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <StyledButton variant="primary" onClick={handleTriggerDownload} disabled={triggering || busy}>
                 {phase === 'downloading'
-                  ? 'Downloading…'
+                  ? t('medical.index.downloading')
                   : phase === 'ingesting'
-                    ? 'Indexing…'
+                    ? t('medical.index.indexing')
                     : triggering
-                      ? 'Starting…'
-                      : 'Download FDA drug data'}
+                      ? t('medical.index.starting')
+                      : t('medical.index.downloadData')}
               </StyledButton>
               {canIngestFromDisk && (
                 <StyledButton variant="secondary" onClick={handleIngestFromDisk} disabled={ingesting || busy}>
-                  {ingesting ? 'Starting…' : 'Ingest into search'}
+                  {ingesting ? t('medical.index.starting') : t('medical.index.ingestIntoSearch')}
                 </StyledButton>
               )}
               {phase === 'ingesting' && (
                 <StyledButton variant="outline" onClick={handleResetIngest} disabled={resetting}>
-                  {resetting ? 'Restarting…' : 'Restart ingest'}
+                  {resetting ? t('medical.index.restarting') : t('medical.index.restartIngest')}
                 </StyledButton>
               )}
             </div>
@@ -508,7 +496,7 @@ export default function DrugReferenceIndex({
 
   return (
     <AppLayout compact>
-      <Head title="Drug Reference" />
+      <Head title={t('medical.drugReference')} />
       <div className="p-4 max-w-4xl mx-auto">
         <PageHeader rowCount={rowCount} />
         <DrugDisclaimerModal open={showDisclaimer} onAcknowledge={() => setShowDisclaimer(false)} />
@@ -516,13 +504,13 @@ export default function DrugReferenceIndex({
         <TabGroup selectedIndex={tabIndex} onChange={setTabIndex}>
           <TabList className="mb-5 flex gap-1 border-b border-desert-stone-lighter/50">
             <Tab className={tabClass}>
-              <IconSearch size={16} /> Search by drug
+              <IconSearch size={16} /> {t('medical.index.tabSearch')}
             </Tab>
             <Tab className={tabClass}>
-              <IconFirstAidKit size={16} /> By situation
+              <IconFirstAidKit size={16} /> {t('medical.index.tabSituation')}
             </Tab>
             <Tab className={tabClass}>
-              <IconDatabase size={16} /> FDA data
+              <IconDatabase size={16} /> {t('medical.index.tabData')}
             </Tab>
           </TabList>
 
@@ -546,7 +534,7 @@ export default function DrugReferenceIndex({
                   value={query}
                   onChange={handleQueryChange}
                   autoFocus
-                  placeholder="Search a medicine by name — ibuprofen, Benadryl, loratadine…"
+                  placeholder={t('medical.index.searchPlaceholder')}
                   className="w-full rounded-lg border border-desert-stone-lighter bg-surface-primary py-2.5 pl-10 pr-4 text-sm text-desert-green-darker transition focus:border-desert-green focus:outline-none focus:ring-2 focus:ring-desert-green/20"
                 />
               </div>
@@ -555,21 +543,21 @@ export default function DrugReferenceIndex({
               <div className="mb-6">
                 <div className="flex items-center gap-2">
                   <FilterPill active={productType === null} onClick={() => handleFilterChange(null)}>
-                    All
+                    {t('medical.index.filterAll')}
                   </FilterPill>
                   <FilterPill
                     active={productType === PRODUCT_TYPES.OTC}
                     tone="olive"
                     onClick={() => handleFilterChange(PRODUCT_TYPES.OTC)}
                   >
-                    Over-the-counter
+                    {t('medical.index.filterOtc')}
                   </FilterPill>
                   <FilterPill
                     active={productType === PRODUCT_TYPES.RX}
                     tone="orange"
                     onClick={() => handleFilterChange(PRODUCT_TYPES.RX)}
                   >
-                    Prescription
+                    {t('medical.index.filterRx')}
                   </FilterPill>
                   <button
                     type="button"
@@ -577,36 +565,37 @@ export default function DrugReferenceIndex({
                     className="ml-auto flex items-center gap-1 rounded-full border border-desert-stone-lighter bg-surface-primary px-3 py-1 text-xs text-desert-green-darker hover:border-desert-green"
                   >
                     <IconAdjustmentsHorizontal size={14} />
-                    {route ? ROUTE_FRIENDLY[route] : 'Form'} · {sort === 'name' ? 'A–Z' : 'Best match'}
+                    {route ? routeLabel(route) : t('medical.index.form')} ·{' '}
+                    {sort === 'name' ? t('medical.index.sortAz') : t('medical.index.sortBest')}
                     <IconChevronDown size={14} className={filtersOpen ? 'rotate-180 transition' : 'transition'} />
                   </button>
                 </div>
                 {filtersOpen && (
                   <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-desert-stone-lighter/60 bg-desert-sand/20 p-3">
                     <label className="flex items-center gap-2 text-xs text-desert-green-darker">
-                      Form (how you take it)
+                      {t('medical.index.formHow')}
                       <select
                         value={route ?? ''}
                         onChange={(e) => handleRouteChange(e.target.value || null)}
                         className="rounded-lg border border-desert-stone-lighter bg-surface-primary px-2 py-1 text-xs text-desert-green-darker focus:border-desert-green focus:outline-none"
                       >
-                        <option value="">Any form</option>
+                        <option value="">{t('medical.index.anyForm')}</option>
                         {ROUTE_OPTIONS.map((r) => (
                           <option key={r} value={r}>
-                            {ROUTE_FRIENDLY[r]}
+                            {routeLabel(r)}
                           </option>
                         ))}
                       </select>
                     </label>
                     <label className="flex items-center gap-2 text-xs text-desert-green-darker">
-                      Sort
+                      {t('medical.index.sort')}
                       <select
                         value={sort}
                         onChange={(e) => handleSortChange(e.target.value as 'relevance' | 'name')}
                         className="rounded-lg border border-desert-stone-lighter bg-surface-primary px-2 py-1 text-xs text-desert-green-darker focus:border-desert-green focus:outline-none"
                       >
-                        <option value="relevance">Best match</option>
-                        <option value="name">A–Z</option>
+                        <option value="relevance">{t('medical.index.sortBest')}</option>
+                        <option value="name">{t('medical.index.sortAz')}</option>
                       </select>
                     </label>
                   </div>
@@ -614,18 +603,24 @@ export default function DrugReferenceIndex({
               </div>
 
               {drugLoading && drugResults.length === 0 && (
-                <div className="text-center py-8 opacity-60">Searching…</div>
+                <div className="text-center py-8 opacity-60">{t('medical.index.searching')}</div>
               )}
 
               {!drugSearched && (
                 <div className="rounded-2xl border border-dashed border-desert-stone-lighter/70 p-8 text-center text-sm text-desert-stone">
-                  Type a medicine name above to search {rowCount.toLocaleString()} FDA drug labels.
+                  {t('medical.index.typeToSearch', { formatted: rowCount.toLocaleString(i18n.language) })}
                   <br />
-                  Looking for something to treat a symptom instead? Try the{' '}
-                  <button className="font-semibold text-desert-green underline" onClick={() => setTabIndex(1)}>
-                    By situation
-                  </button>{' '}
-                  tab.
+                  <Trans
+                    i18nKey="medical.index.lookingForSymptom"
+                    components={{
+                      tab: (
+                        <button
+                          className="font-semibold text-desert-green underline"
+                          onClick={() => setTabIndex(1)}
+                        />
+                      ),
+                    }}
+                  />
                 </div>
               )}
 
@@ -636,10 +631,10 @@ export default function DrugReferenceIndex({
                       <IconPill size={18} />
                     </span>
                     <h2 className="text-sm font-bold text-desert-green-darker">
-                      {ingredientGroups.length} ingredient{ingredientGroups.length !== 1 ? 's' : ''}
+                      {t('medical.index.ingredients', { count: ingredientGroups.length })}
                     </h2>
                     <span className="ml-auto text-xs text-desert-stone">
-                      {drugResults.length} product{drugResults.length !== 1 ? 's' : ''}
+                      {t('medical.index.products', { count: drugResults.length })}
                     </span>
                   </div>
                   <div className="divide-y divide-desert-stone-lighter/40">
@@ -650,7 +645,7 @@ export default function DrugReferenceIndex({
                   {hasMore && (
                     <div className="flex justify-center border-t border-desert-stone-lighter/40 p-3">
                       <StyledButton variant="secondary" onClick={handleLoadMore} disabled={drugLoading}>
-                        {drugLoading ? 'Loading…' : 'Load more products'}
+                        {drugLoading ? t('medical.index.loading') : t('medical.index.loadMore')}
                       </StyledButton>
                     </div>
                   )}
@@ -659,7 +654,7 @@ export default function DrugReferenceIndex({
 
               {drugNothing && (
                 <div className="text-center py-8 opacity-60">
-                  No medicines match &ldquo;{query}&rdquo;.
+                  {t('medical.index.noMatch', { query })}
                 </div>
               )}
             </TabPanel>
@@ -672,7 +667,9 @@ export default function DrugReferenceIndex({
               <div className="my-4">
                 {anySituationSelected && (
                   <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-desert-stone">Selected:</span>
+                    <span className="text-xs font-semibold text-desert-stone">
+                      {t('medical.index.selected')}
+                    </span>
                     {selectedSlugs.map((slug) => {
                       const c = conditions.find((x) => x.slug === slug)
                       if (!c) return null
@@ -696,7 +693,7 @@ export default function DrugReferenceIndex({
                       }}
                       className="text-xs text-desert-stone underline hover:text-desert-green-darker"
                     >
-                      Clear
+                      {t('medical.index.clear')}
                     </button>
                   </div>
                 )}
@@ -707,7 +704,9 @@ export default function DrugReferenceIndex({
                   className="flex items-center gap-1 rounded-full border border-desert-stone-lighter bg-surface-primary px-3 py-1 text-xs text-desert-green-darker hover:border-desert-olive"
                 >
                   <IconFirstAidKit size={14} />
-                  {anySituationSelected ? 'Add another situation' : 'Pick one or more situations'}
+                  {anySituationSelected
+                    ? t('medical.index.addAnother')
+                    : t('medical.index.pickSituations')}
                   <IconChevronDown size={14} className={browseOpen ? 'rotate-180 transition' : 'transition'} />
                 </button>
 
@@ -745,12 +744,12 @@ export default function DrugReferenceIndex({
 
               {!anySituationSelected && (
                 <div className="rounded-2xl border border-dashed border-desert-stone-lighter/70 p-8 text-center text-sm text-desert-stone">
-                  Pick a situation (or a few) above to see the over-the-counter drugs whose FDA labels list it.
+                  {t('medical.index.pickAbove')}
                 </div>
               )}
 
               {situationLoading && (
-                <div className="text-center py-6 opacity-60">Finding options…</div>
+                <div className="text-center py-6 opacity-60">{t('medical.index.finding')}</div>
               )}
 
               {/* Intersection — treats ALL selected situations */}
@@ -761,9 +760,11 @@ export default function DrugReferenceIndex({
                       <IconFirstAidKit size={18} />
                     </span>
                     <h2 className="text-sm font-bold text-desert-olive-dark">
-                      Treats all {selectedSlugs.length} selected
+                      {t('medical.index.treatsAll', { count: selectedSlugs.length })}
                     </h2>
-                    <span className="ml-auto text-xs text-desert-stone">{intersection.length} OTC</span>
+                    <span className="ml-auto text-xs text-desert-stone">
+                      {t('medical.index.otcCount', { count: intersection.length })}
+                    </span>
                   </div>
                   <div className="divide-y divide-desert-stone-lighter/40">
                     {intersection.map((d) => (
@@ -777,8 +778,7 @@ export default function DrugReferenceIndex({
                   ALL selected (intersection empty), or for a single situation. */}
               {!situationLoading && intersection.length === 0 && selectedSlugs.length >= 2 && (
                 <p className="mb-3 text-sm text-desert-stone">
-                  No single option treats all {selectedSlugs.length} of these — here are options for each
-                  situation.
+                  {t('medical.index.noSingleOption', { count: selectedSlugs.length })}
                 </p>
               )}
               {!situationLoading &&
@@ -792,7 +792,11 @@ export default function DrugReferenceIndex({
                 if (allDrugs.length === 0 && remediesShown.length === 0) {
                   return (
                     <p key={slug} className="mb-4 text-sm text-desert-stone">
-                      No additional OTC options found for <strong>{r.label}</strong>.
+                      <Trans
+                        i18nKey="medical.index.noAdditional"
+                        values={{ label: r.label }}
+                        components={{ strong: <strong /> }}
+                      />
                     </p>
                   )
                 }
@@ -803,11 +807,19 @@ export default function DrugReferenceIndex({
                         <IconFirstAidKit size={18} />
                       </span>
                       <h2 className="text-sm font-bold text-desert-green-darker">
-                        For <span className="text-desert-olive-dark">&ldquo;{r.label}&rdquo;</span>
+                        <Trans
+                          i18nKey="medical.index.forSituation"
+                          values={{ label: r.label }}
+                          components={{ accent: <span className="text-desert-olive-dark" /> }}
+                        />
                       </h2>
                       <span className="ml-auto text-xs text-desert-stone">
-                        {allDrugs.length} OTC
-                        {allDrugs.length > PER_SITUATION_DISPLAY ? ` · top ${PER_SITUATION_DISPLAY}` : ''}
+                        {allDrugs.length > PER_SITUATION_DISPLAY
+                          ? t('medical.index.otcCountTop', {
+                              count: allDrugs.length,
+                              top: PER_SITUATION_DISPLAY,
+                            })
+                          : t('medical.index.otcCount', { count: allDrugs.length })}
                       </span>
                     </div>
                     {drugs.length > 0 && (
@@ -822,7 +834,7 @@ export default function DrugReferenceIndex({
                         <div className="flex items-center gap-2 px-4 py-2 border-b border-desert-tan-lighter/30">
                           <IconLeaf size={14} className="text-desert-tan-dark" />
                           <span className="text-xs font-semibold uppercase tracking-wide text-desert-tan-dark">
-                            Natural remedies
+                            {t('medical.index.naturalRemedies')}
                           </span>
                         </div>
                         <div className="border-b border-desert-tan-lighter/20 p-3">
@@ -844,25 +856,26 @@ export default function DrugReferenceIndex({
             <TabPanel>
               <div className={`${CARD_SURFACE} p-5`}>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-desert-green-darker">FDA drug data</h2>
+                  <h2 className="text-sm font-bold text-desert-green-darker">
+                    {t('medical.index.fdaDrugData')}
+                  </h2>
                   <div className="flex flex-wrap items-center gap-2">
                     {canIngestFromDisk && (
                       <StyledButton variant="outline" size="sm" onClick={handleIngestFromDisk} disabled={ingesting || busy}>
-                        {ingesting ? 'Starting…' : 'Ingest into search'}
+                        {ingesting ? t('medical.index.starting') : t('medical.index.ingestIntoSearch')}
                       </StyledButton>
                     )}
                     <StyledButton variant="secondary" size="sm" onClick={handleTriggerDownload} disabled={triggering || busy}>
                       {phase === 'downloading'
-                        ? 'Downloading…'
+                        ? t('medical.index.downloading')
                         : phase === 'ingesting'
-                          ? 'Indexing…'
-                          : 'Update FDA data'}
+                          ? t('medical.index.indexing')
+                          : t('medical.index.updateData')}
                     </StyledButton>
                   </div>
                 </div>
                 <p className="mb-4 text-xs text-desert-stone">
-                  {rowCount.toLocaleString()} drug labels installed. Updating re-checks openFDA for a newer
-                  dataset and refreshes the offline copy.
+                  {t('medical.index.labelsInstalled', { formatted: rowCount.toLocaleString(i18n.language) })}
                 </p>
                 {status && <IngestStatus status={status} onRefresh={handleStatusRefresh} />}
               </div>
@@ -879,21 +892,23 @@ export default function DrugReferenceIndex({
 // ─── Page header ──────────────────────────────────────────────────────────────
 
 function PageHeader({ rowCount }: { rowCount: number }) {
+  const { t } = useTranslation()
   return (
     <div className="mb-4">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
-        <h1 className="text-2xl font-bold text-desert-green-darker">Drug Reference</h1>
+        <h1 className="text-2xl font-bold text-desert-green-darker">
+          {t('medical.drugReference')}
+        </h1>
         {rowCount > 0 && (
           <Link href="/drug-reference/interactions">
             <StyledButton variant="outline" size="sm" onClick={() => {}}>
-              Compare label warnings
+              {t('medical.compareWarnings')}
             </StyledButton>
           </Link>
         )}
       </div>
       <p className="text-sm opacity-70">
-        Look up a medicine by name, or start from a symptom to find over-the-counter options — all from
-        offline FDA drug labels.
+        {t('medical.index.pageIntro')}
       </p>
     </div>
   )
@@ -904,9 +919,7 @@ function PageHeader({ rowCount }: { rowCount: number }) {
 function SourceFooter() {
   return (
     <footer className="mt-8 pt-4 border-t border-desert-stone-lighter/40 text-xs text-desert-stone">
-      <strong>Source:</strong> U.S. Food &amp; Drug Administration drug labeling, via{' '}
-      <strong>openFDA</strong> — public domain (CC0 1.0). NOMAD is not affiliated with or endorsed by the
-      FDA. Label data and situation matches are label-text only; do not rely on them for medical decisions.
+      <Trans i18nKey="medical.index.footer" components={{ strong: <strong /> }} />
     </footer>
   )
 }
@@ -914,6 +927,7 @@ function SourceFooter() {
 // ─── Situation remedy row ─────────────────────────────────────────────────────
 
 function SituationRemedyRow({ remedy }: { remedy: NaturalRemedy }) {
+  const { t } = useTranslation()
   return (
     <div className="px-4 py-3">
       <div className="flex items-start justify-between gap-2">
@@ -921,7 +935,7 @@ function SituationRemedyRow({ remedy }: { remedy: NaturalRemedy }) {
           <p className="text-sm font-semibold text-desert-tan-dark">
             {remedy.name}
             <span className="ml-2 inline-block rounded-full bg-desert-tan/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-desert-tan-dark align-middle">
-              {remedy.kind === 'self-care' ? 'Self-care' : 'Herb'}
+              {remedy.kind === 'self-care' ? t('medical.index.selfCare') : t('medical.index.herb')}
             </span>
           </p>
           {remedy.commonNames.length > 0 && (
@@ -929,18 +943,18 @@ function SituationRemedyRow({ remedy }: { remedy: NaturalRemedy }) {
           )}
         </div>
         <span className="flex-shrink-0 text-xs text-desert-stone mt-0.5">
-          Source: {remedySourceName(remedy)}
+          {t('medical.index.source', { source: remedySourceName(remedy) })}
         </span>
       </div>
       <p className="mt-1.5 text-xs text-desert-green-darker">{remedy.uses}</p>
       {remedy.how && (
         <p className="mt-1 text-xs text-desert-green-darker">
-          <strong>How:</strong> {remedy.how}
+          <strong>{t('medical.index.how')}</strong> {remedy.how}
         </p>
       )}
       {remedy.cautions && (
         <p className="mt-1 text-xs text-desert-red-dark">
-          <strong>Cautions:</strong> {remedy.cautions}
+          <strong>{t('medical.index.cautions')}</strong> {remedy.cautions}
         </p>
       )}
     </div>

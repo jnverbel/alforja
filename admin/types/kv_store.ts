@@ -54,6 +54,7 @@ export const KV_STORE_SCHEMA = {
   // would otherwise always resolve to http://<current-host>:9999 — unreachable for
   // anyone serving NOMAD behind a proxy or a DNS name. Null keeps the port default.
   'ui.serviceLogsUrl':          'string',
+  'ui.language':                'string',
   'ai.assistantCustomName':     'string',
   'gpu.type':                   'string',
   'ai.remoteOllamaUrl':         'string',
