@@ -1,3 +1,4 @@
+import { STORAGE_ROOT } from '../utils/native_runtime.js'
 import { Job } from 'bullmq'
 import { access, mkdir, constants } from 'node:fs/promises'
 import logger from '@adonisjs/core/services/logger'
@@ -12,7 +13,7 @@ import type {
 } from '../../types/drug_reference.js'
 
 /** Where all part zips are staged on the bind-mounted storage volume. */
-export const STORAGE_BASE = '/app/storage/drug-data'
+export const STORAGE_BASE = `${STORAGE_ROOT}/drug-data`
 const MANIFEST_URL = 'https://api.fda.gov/download.json'
 
 /**

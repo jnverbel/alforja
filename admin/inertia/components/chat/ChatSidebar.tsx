@@ -1,6 +1,6 @@
 import classNames from '~/lib/classNames'
 import StyledButton from '../StyledButton'
-import { router } from '@inertiajs/react'
+import { Link, router } from '@inertiajs/react'
 import { useTranslation } from 'react-i18next'
 import { useAiAssistantName } from '~/hooks/useAiAssistantName'
 import { ChatSession } from '../../../types/chat'
@@ -57,7 +57,17 @@ export default function ChatSidebar({
       )}
       aria-label={t('chat.sidebar.ariaLabel')}
     >
-      <div className="p-4 border-b border-border-subtle h-[75px] flex items-center justify-center">
+      <div className="p-4 border-b border-border-subtle flex flex-col gap-2">
+        {!isInModal && (
+          <StyledButton
+            onClick={() => router.visit('/home')}
+            icon="IconHome"
+            variant="outline"
+            fullWidth
+          >
+            {t('chat.sidebar.backToHome')}
+          </StyledButton>
+        )}
         <StyledButton
           onClick={() => {
             onNewChat()
@@ -117,21 +127,27 @@ export default function ChatSidebar({
         )}
       </div>
       <div className="p-4 flex flex-col items-center justify-center gap-y-2">
-        <img src="/nomad-primary.svg" alt={t('chat.sidebar.logoAlt')} className="h-28 w-28 mb-6 object-contain" />
-        <StyledButton
-          onClick={() => {
-            // /chat is served by the admin app itself, so navigate in place rather than
-            // spawning a window. Popping out broke anyone running NOMAD as an installed
-            // web app or in kiosk mode, who then had a stray window to get back out of.
-            router.visit(isInModal ? '/chat' : '/home')
-          }}
-          icon={isInModal ? 'IconArrowRight' : 'IconHome'}
-          variant="outline"
-          size="sm"
-          fullWidth
-        >
-          {isInModal ? t('chat.sidebar.openFullChat') : t('chat.sidebar.backToHome')}
-        </StyledButton>
+        <Link href="/home" aria-label={t('chat.sidebar.backToHome')} className="mb-6">
+          <img
+            src="/nomad-primary.svg"
+            alt={t('chat.sidebar.logoAlt')}
+            className="h-28 w-28 object-contain"
+          />
+        </Link>
+        {isInModal && (
+          // /chat is served by the admin app itself, so navigate in place rather than
+          // spawning a window. Popping out broke anyone running NOMAD as an installed
+          // web app or in kiosk mode, who then had a stray window to get back out of.
+          <StyledButton
+            onClick={() => router.visit('/chat')}
+            icon="IconArrowRight"
+            variant="outline"
+            size="sm"
+            fullWidth
+          >
+            {t('chat.sidebar.openFullChat')}
+          </StyledButton>
+        )}
         <StyledButton
           onClick={() => {
             router.visit('/settings/models')

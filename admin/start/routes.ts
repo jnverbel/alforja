@@ -13,6 +13,7 @@ import DocsController from '#controllers/docs_controller'
 import DrugReferenceController from '#controllers/drug_reference_controller'
 import DownloadsController from '#controllers/downloads_controller'
 import EasySetupController from '#controllers/easy_setup_controller'
+import FullContentController from '#controllers/full_content_controller'
 import HomeController from '#controllers/home_controller'
 import MapsController from '#controllers/maps_controller'
 import NomadMdController from '#controllers/nomad_md_controller'
@@ -134,6 +135,19 @@ router
     })
   })
   .prefix('/api/content-updates')
+
+router
+  .group(() => {
+    documented(router.get('/', [FullContentController, 'status']), {
+      summary: 'Status of the full content download (external disk only)',
+      tags: ['full-content'],
+    })
+    documented(router.post('/', [FullContentController, 'start']), {
+      summary: 'Download all missing or outdated content',
+      tags: ['full-content'],
+    })
+  })
+  .prefix('/api/full-content')
 
 router
   .group(() => {

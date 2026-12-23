@@ -40,5 +40,34 @@
   "removeLink": "Quitar este enlace",
   "removeLinkFailed": "No se pudo quitar este enlace.",
   "addLink": "Agregar un enlace",
-  "addLinkHint": "Un acceso directo a otra cosa de tu red"
+  "addLinkHint": "Un acceso directo a otra cosa de tu red",
+  "fullContent": {
+    "title": "Contenido completo",
+    "summary": "Descarga una vez y úsalo todo sin internet.",
+    "items": {
+      "wikipedia": "Wikipedia completa en español, con imágenes",
+      "model": "Asistente de IA más capaz",
+      "map": "Mapa detallado de Colombia"
+    },
+    "states": {
+      "installed": "Listo",
+      "pending": "Por descargar",
+      "update": "Hay una versión nueva",
+      "downloading": "Descargando: {{percent}} %",
+      "failed": "No se pudo descargar"
+    },
+    "download": "Descargar todo",
+    "update": "Actualizar todo",
+    "retry": "Reintentar",
+    "cancel": "Cancelar descarga",
+    "check": "Buscar versiones nuevas",
+    "upToDate": "Todo está al día.",
+    "space": "Necesita {{needed}} libres. El disco tiene {{free}}.",
+    "noSpace": "No hay espacio: necesita {{needed}} libres y el disco tiene {{free}}.",
+    "offline": "Conéctate a internet para descargar.",
+    "keepOpen": "Puede tardar varias horas. Deja el Mac encendido y NOMAD abierto; si lo cierras, continúa cuando lo vuelvas a abrir.",
+    "error": "No se pudo iniciar la descarga. Inténtalo de nuevo.",
+    "cancelConfirm": "¿Cancelar la descarga? Tendrás que volver a bajar lo que no haya terminado.",
+    "offlineReady": "Todo está descargado. Conéctate a internet para buscar versiones nuevas."
+  }
 }

@@ -14,6 +14,9 @@ import { AppAutoUpdateJob } from '#jobs/app_auto_update_job'
 import { ContentAutoUpdateJob } from '#jobs/content_auto_update_job'
 import { DownloadDrugDataJob } from '#jobs/download_drug_data_job'
 import { IngestDrugDataJob } from '#jobs/ingest_drug_data_job'
+import { QueueService } from '#services/queue_service'
+import { IS_NATIVE } from '../../app/utils/native_runtime.js'
+import { resumeInterruptedDownloads } from '../../app/utils/resume_downloads.js'
 import { stallOptionsForQueue, type StallOptions } from '../../app/utils/queue_stall_options.js'
 
 export default class QueueWork extends BaseCommand {
@@ -49,6 +52,14 @@ export default class QueueWork extends BaseCommand {
     const queuesToProcess = this.all ? Array.from(allQueues.values()) : [this.queue]
 
     this.logger.info(`Starting workers for queues: ${queuesToProcess.join(', ')}`)
+
+    if (IS_NATIVE) {
+      for (const name of [RunDownloadJob.queue, DownloadModelJob.queue, RunExtractPmtilesJob.queue]) {
+        if (!queuesToProcess.includes(name)) continue
+        const resumed = await resumeInterruptedDownloads(QueueService.getInstance().getQueue(name))
+        if (resumed > 0) this.logger.info(`[${name}] Resumed ${resumed} interrupted download(s)`)
+      }
+    }
 
     const workers: Worker[] = []
 

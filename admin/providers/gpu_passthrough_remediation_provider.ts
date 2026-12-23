@@ -1,4 +1,5 @@
 import logger from '@adonisjs/core/services/logger'
+import { DOCKER_SOCKET_PATH } from '../app/utils/native_runtime.js'
 import type { ApplicationService } from '@adonisjs/core/types'
 
 /**
@@ -55,7 +56,7 @@ export default class GpuPassthroughRemediationProvider {
           return
         }
 
-        const docker = new Docker({ socketPath: '/var/run/docker.sock' })
+        const docker = new Docker({ socketPath: DOCKER_SOCKET_PATH })
         const dockerInfo = await docker.info()
         const runtimes = dockerInfo.Runtimes || {}
 

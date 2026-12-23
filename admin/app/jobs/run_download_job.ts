@@ -114,6 +114,15 @@ export class RunDownloadJob {
     }, 2000)
 
     try {
+      if (resourceMetadata?.browse_only) {
+        // Before the file exists, so closing the app at any point cannot leave it unmarked for
+        // a later scan to index. An existing row is the user's choice and stays.
+        const { default: KbIngestState } = await import('#models/kb_ingest_state')
+        await KbIngestState.firstOrCreate(
+          { file_path: filepath },
+          { file_path: filepath, state: 'browse_only', chunks_embedded: 0 }
+        )
+      }
       await doResumableDownload({
         url,
         filepath,
@@ -237,11 +246,14 @@ export class RunDownloadJob {
               const zimService = new ZimService(dockerService)
               await zimService.downloadRemoteSuccessCallback([url], true)
 
+              const isFreshBrowseOnly =
+                !!resourceMetadata?.browse_only && (!oldFilePath || oldFilePath === filepath)
+
               // Only touch the knowledge base if AI Assistant (Ollama) is installed.
               // skip_embedding opts a ZIM out entirely — Creator Pack video ZIMs are
               // media galleries, not text, so they must never be embedded or KB-reconciled.
               const ollamaUrl = await dockerService.getServiceURL('nomad_ollama')
-              if (ollamaUrl && !resourceMetadata?.skip_embedding) {
+              if (ollamaUrl && !resourceMetadata?.skip_embedding && !isFreshBrowseOnly) {
                 // A content UPDATE replaces a prior file at a DIFFERENT path
                 // (version is in the filename). A fresh install has no prior row;
                 // a same-version re-download keeps the same path. The two cases
@@ -399,6 +411,8 @@ export class RunDownloadJob {
     const queueService = QueueService.getInstance()
     const queue = queueService.getQueue(this.queue)
     const jobId = this.getJobId(params.url)
+    // A cancel nobody was running to consume must not kill this new download.
+    await (await queue.client).del(this.cancelKey(jobId))
 
     try {
       const job = await queue.add(this.key, params, {

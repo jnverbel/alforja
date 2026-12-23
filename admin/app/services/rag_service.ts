@@ -167,6 +167,9 @@ export class RagService {
             size: dimensions,
             distance: 'Cosine',
           },
+        }).catch((error: any) => {
+          // Dos peticiones a la vez pueden crearla; la segunda recibe 409 y ya existe.
+          if (error?.status !== 409) throw error
         })
       }
 
@@ -2040,6 +2043,11 @@ export class RagService {
     if (isReplacement && qdrantInstalled) {
       const oldState = await KbIngestState.query().where('file_path', oldFilePath).first()
       oldFileWasIndexed = oldState?.state === 'indexed'
+      // Carry the browse-only choice over; without a row the next scan would index the new file.
+      if (oldState?.state === 'browse_only') {
+        await KbIngestState.markBrowseOnly(newFilePath)
+        await KbIngestState.remove(oldFilePath)
+      }
     }
 
     // Step 5: only check liveness once we know we'd otherwise act. The health
@@ -2156,6 +2164,13 @@ export class RagService {
       kbUploadsPath: join(process.cwd(), RagService.UPLOADS_STORAGE_PATH),
       zimPath: join(process.cwd(), ZIM_STORAGE_PATH),
     }
+  }
+
+  /** Bulk re-indexing leaves out what is marked read-only, such as the full Wikipedia. */
+  private async _withoutBrowseOnly(files: string[]): Promise<string[]> {
+    const rows = await KbIngestState.query().where('state', 'browse_only')
+    const browseOnly = new Set(rows.map((row) => row.file_path))
+    return files.filter((file) => !browseOnly.has(file))
   }
 
   /**
@@ -2632,7 +2647,7 @@ export class RagService {
         logger.error('[RAG] Error re-running Nomad docs discovery during re-embed:', error)
       })
 
-      const filesInStorage = await this._discoverKbFiles()
+      const filesInStorage = await this._withoutBrowseOnly(await this._discoverKbFiles())
 
       await this._ensureCollection(
         RagService.CONTENT_COLLECTION_NAME,
@@ -2756,7 +2771,7 @@ export class RagService {
         logger.error('[RAG] Error re-running Nomad docs discovery after reset:', error)
       })
 
-      const filesInStorage = await this._discoverKbFiles()
+      const filesInStorage = await this._withoutBrowseOnly(await this._discoverKbFiles())
       const { queuedCount, failedPaths } = await this._dispatchEmbedJobsFor(filesInStorage, {
         force: true,
       })

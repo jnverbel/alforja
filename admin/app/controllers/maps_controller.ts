@@ -1,3 +1,4 @@
+import logger from '@adonisjs/core/services/logger'
 import {
   MapService,
   MapPreflightAbortedError,
@@ -22,7 +23,11 @@ export default class MapsController {
   constructor(private mapService: MapService) {}
 
   async index({ inertia }: HttpContext) {
-    const baseAssetsCheck = await this.mapService.ensureBaseAssets()
+    // Sin internet y sin los archivos base, la página abre igual y ofrece descargarlos.
+    const baseAssetsCheck = await this.mapService.ensureBaseAssets().catch((error) => {
+      logger.warn(`[MapsController] Base assets unavailable: ${error.message}`)
+      return false
+    })
     const [regionFiles, worldBasemapExists] = await Promise.all([
       this.mapService.listRegions(),
       this.mapService.checkWorldBasemapExists(),

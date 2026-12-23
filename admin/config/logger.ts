@@ -1,5 +1,6 @@
 import env from '#start/env'
 import app from '@adonisjs/core/services/app'
+import { STORAGE_ROOT } from '../app/utils/native_runtime.js'
 import { defineConfig, targets } from '@adonisjs/core/logger'
 
 const loggerConfig = defineConfig({
@@ -24,7 +25,7 @@ const loggerConfig = defineConfig({
             // retrieval scores, query rewrites, etc.). Writing to fd 1 via
             // pino/file is the standard way to do this; without it, prod
             // installs are effectively running blind from a debugger's POV.
-            .pushIf(app.inProduction, targets.file({ destination: "/app/storage/logs/admin.log", mkdir: true }))
+            .pushIf(app.inProduction, targets.file({ destination: `${STORAGE_ROOT}/logs/admin.log`, mkdir: true }))
             .pushIf(app.inProduction, targets.file({ destination: 1 }))
             .toArray(),
       },

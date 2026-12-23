@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { IS_NATIVE } from '../utils/native_runtime.js'
 import {
   CatalogLanguage,
   ListRemoteZimFilesResponse,
@@ -841,8 +843,14 @@ export class ZimService {
 
   async getWikipediaOptions(): Promise<WikipediaOption[]> {
     try {
-      const response = await axios.get(WIKIPEDIA_OPTIONS_URL)
-      const data = response.data
+      const data = await axios
+        .get(WIKIPEDIA_OPTIONS_URL)
+        .then((response) => response.data)
+        .catch(async (error) => {
+          // NOMAD.app trae la lista de su versión para cuando no hay internet.
+          if (!IS_NATIVE) throw error
+          return JSON.parse(await readFile(join(process.cwd(), 'collections/wikipedia.json'), 'utf8'))
+        })
 
       const validated = await vine.validate({
         schema: wikipediaOptionsFileSchema,

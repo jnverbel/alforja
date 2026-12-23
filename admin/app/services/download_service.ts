@@ -196,7 +196,7 @@ export class DownloadService {
           // id rather than the old record, deleting the retry we were creating.
           // Matches the file-download branch below.
           await job.remove().catch(() => {})
-          await DownloadModelJob.dispatch({ modelName })
+          await DownloadModelJob.dispatch({ modelName, makeDefault: job.data.makeDefault })
           return { success: true, message: `Retrying download for model ${modelName}` }
         }
 

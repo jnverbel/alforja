@@ -2,6 +2,7 @@ import Service from '#models/service'
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import { ModelAttributes } from '@adonisjs/lucid/types/model'
 import env from '#start/env'
+import { IS_NATIVE, NATIVE_SERVICES, toNativeService } from '../../app/utils/native_runtime.js'
 import { SERVICE_NAMES } from '../../constants/service_names.js'
 import { KIWIX_LIBRARY_CMD } from '../../constants/kiwix.js'
 import {
@@ -589,6 +590,13 @@ export default class ServiceSeeder extends BaseSeeder {
     },
   ]
 
+  // NOMAD.app en macOS solo ofrece lo que sabe encender, en sus propios puertos.
+  private static CATALOG = IS_NATIVE
+    ? ServiceSeeder.DEFAULT_SERVICES.filter((s) =>
+        NATIVE_SERVICES.includes(s.service_name as string)
+      ).map((s) => toNativeService(s))
+    : ServiceSeeder.DEFAULT_SERVICES
+
   async run() {
     const existingServices = await Service.query().select([
       'service_name',
@@ -601,7 +609,7 @@ export default class ServiceSeeder extends BaseSeeder {
     ])
     const existingServiceMap = new Map(existingServices.map((s) => [s.service_name, s]))
 
-    const newServices = ServiceSeeder.DEFAULT_SERVICES.filter(
+    const newServices = ServiceSeeder.CATALOG.filter(
       (service) => !existingServiceMap.has(service.service_name)
     )
 
@@ -614,7 +622,7 @@ export default class ServiceSeeder extends BaseSeeder {
     // likewise left alone so the edit survives reboots. ui_location is synced too so a catalog
     // change to an app's link/scheme/port (e.g. Vaultwarden moving to https:8480, or a corrected
     // internal port) reaches existing non-modified installs on update, not just fresh ones.
-    for (const service of ServiceSeeder.DEFAULT_SERVICES) {
+    for (const service of ServiceSeeder.CATALOG) {
       const existing = existingServiceMap.get(service.service_name)
       if (existing && !existing.is_custom && !existing.is_user_modified) {
         // An installed app's published host port belongs to the machine, not the
@@ -647,6 +655,8 @@ export default class ServiceSeeder extends BaseSeeder {
           metadata: (service as any).metadata ?? null,
           category: service.category,
           ui_location: uiLocation,
+          // La versión del programa es la que trae la app, no una que se instale aparte.
+          ...(IS_NATIVE ? { container_image: service.container_image } : {}),
         })
       }
     }

@@ -1,7 +1,6 @@
 import { rename, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import app from '@adonisjs/core/services/app'
 import { ensureDirectoryExists, getFile } from '../utils/fs.js'
 
 /**
@@ -16,7 +15,7 @@ export class NomadMdService {
   static STORAGE_PATH = 'storage/NOMAD.md'
 
   private get filePath(): string {
-    return app.makePath(NomadMdService.STORAGE_PATH)
+    return join(process.cwd(), NomadMdService.STORAGE_PATH)
   }
 
   /**

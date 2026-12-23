@@ -83,7 +83,12 @@ export default function Chat({
 
   const activeSession = sessions.find((s) => s.id === activeSessionId)
 
-  const { data: lastModelSetting } = useSystemSetting({ key: 'chat.lastModel', enabled })
+  // Always re-read: «Descargar todo» changes it from the server when its model is installed.
+  const { data: lastModelSetting, isFetching: isLastModelLoading } = useSystemSetting({
+    key: 'chat.lastModel',
+    enabled,
+    refetchOnMount: 'always',
+  })
   const { data: remoteOllamaUrlSetting } = useSystemSetting({ key: 'ai.remoteOllamaUrl', enabled })
   const { data: autoThinkingSetting } = useSystemSetting({ key: 'ai.autoThinking', enabled })
   // Global default for models the user hasn't explicitly toggled. Coerce defensively — KV
@@ -238,7 +243,7 @@ export default function Chat({
 
   // Set default model: prefer last used model, fall back to first installed if last model not available
   useEffect(() => {
-    if (installedModels.length > 0 && !selectedModel) {
+    if (installedModels.length > 0 && !selectedModel && !isLastModelLoading) {
       const lastModel = lastModelSetting?.value as string | undefined
       if (lastModel && installedModels.some((m) => m.name === lastModel)) {
         setSelectedModel(lastModel)
@@ -246,7 +251,7 @@ export default function Chat({
         setSelectedModel(installedModels[0].name)
       }
     }
-  }, [installedModels, selectedModel, lastModelSetting])
+  }, [installedModels, selectedModel, lastModelSetting, isLastModelLoading])
 
   // Persist model selection
   useEffect(() => {

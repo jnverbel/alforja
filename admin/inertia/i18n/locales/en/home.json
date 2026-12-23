@@ -40,5 +40,34 @@
   "removeLink": "Remove this link",
   "removeLinkFailed": "Failed to remove this link.",
   "addLink": "Add a Link",
-  "addLinkHint": "A shortcut to something else on your network"
+  "addLinkHint": "A shortcut to something else on your network",
+  "fullContent": {
+    "title": "Full content",
+    "summary": "Download once and use everything offline.",
+    "items": {
+      "wikipedia": "Complete Wikipedia in Spanish, with images",
+      "model": "More capable AI assistant",
+      "map": "Detailed map of Colombia"
+    },
+    "states": {
+      "installed": "Ready",
+      "pending": "Not downloaded",
+      "update": "New version available",
+      "downloading": "Downloading: {{percent}}%",
+      "failed": "Download failed"
+    },
+    "download": "Download everything",
+    "update": "Update everything",
+    "retry": "Try again",
+    "cancel": "Cancel download",
+    "check": "Check for new versions",
+    "upToDate": "Everything is up to date.",
+    "space": "Needs {{needed}} free. The disk has {{free}}.",
+    "noSpace": "Not enough space: needs {{needed}} free and the disk has {{free}}.",
+    "offline": "Connect to the internet to download.",
+    "keepOpen": "This can take several hours. Keep the Mac awake and NOMAD open; if you close it, it continues when you open it again.",
+    "error": "The download could not start. Try again.",
+    "cancelConfirm": "Cancel the download? You will have to download anything unfinished again.",
+    "offlineReady": "Everything is downloaded. Connect to the internet to check for new versions."
+  }
 }

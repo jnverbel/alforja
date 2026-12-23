@@ -3,9 +3,12 @@ import { QueueService } from '#services/queue_service'
 import { createHash } from 'crypto'
 import logger from '@adonisjs/core/services/logger'
 import { OllamaService } from '#services/ollama_service'
+import KVStore from '#models/kv_store'
 
 export interface DownloadModelJobParams {
   modelName: string
+  /** Select the model in the chat once it is installed. */
+  makeDefault?: boolean
 }
 
 export class DownloadModelJob {
@@ -41,7 +44,7 @@ export class DownloadModelJob {
   }
 
   async handle(job: Job) {
-    const { modelName } = job.data as DownloadModelJobParams
+    const { modelName, makeDefault } = job.data as DownloadModelJobParams
 
     logger.info(`[DownloadModelJob] Attempting to download model: ${modelName}`)
 
@@ -129,6 +132,7 @@ export class DownloadModelJob {
         throw new Error(`Failed to initiate download for model: ${result.message}`)
       }
 
+      if (makeDefault) await KVStore.setValue('chat.lastModel', modelName)
       logger.info(`[DownloadModelJob] Successfully completed download for model ${modelName}`)
       return {
         modelName,
@@ -205,6 +209,9 @@ export class DownloadModelJob {
         message: `Download already in progress for model ${params.modelName}`,
       }
     }
+
+    // A cancel nobody was running to consume must not kill this new download.
+    await (await queue.client).del(this.cancelKey(jobId))
 
     try {
       const job = await queue.add(this.key, params, {

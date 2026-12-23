@@ -1,4 +1,5 @@
 import { SystemService } from '#services/system_service'
+import { FullContentService } from '#services/full_content_service'
 import { DrugReferenceService } from '#services/drug_reference_service'
 import logger from '@adonisjs/core/services/logger'
 import { inject } from '@adonisjs/core'
@@ -26,6 +27,7 @@ export default class HomeController {
             // reached 'ready' OR an install is in flight (downloading/ingesting) —
             // so the tile appears the moment the user opts in and persists through
             // the long install, rather than popping in only at the very end.
+            fullContentAvailable: await FullContentService.isAvailable(),
             drugReferenceInstalled: await this.computeDrugReferenceInstalled(),
         })
     }

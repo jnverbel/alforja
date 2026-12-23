@@ -2,6 +2,7 @@ import { access, readFile, writeFile, mkdir } from 'fs/promises'
 import { join, resolve } from 'path'
 import { createHash } from 'crypto'
 import { tmpdir } from 'os'
+import { IS_NATIVE, STORAGE_ROOT } from '../utils/native_runtime.js'
 import logger from '@adonisjs/core/services/logger'
 import type { Country, CountryCode, CountryGroup } from '../../types/maps.js'
 
@@ -187,7 +188,10 @@ export class CountriesService {
     const key = `b${REGION_BUFFER_DEGREES}:${resolved.join(',')}`
     const hash = createHash('sha1').update(key).digest('hex').slice(0, 12)
 
-    const dir = resolve(tmpdir(), 'nomad-pmtiles-regions')
+    // NOMAD.app borra su carpeta temporal al cerrar, y un mapa a medias necesita este archivo.
+    const dir = IS_NATIVE
+      ? join(STORAGE_ROOT, 'map-regions')
+      : resolve(tmpdir(), 'nomad-pmtiles-regions')
     await mkdir(dir, { recursive: true })
     const filepath = join(dir, `region-${hash}.geojson`)
 

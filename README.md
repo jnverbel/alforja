@@ -35,7 +35,9 @@ Project NOMAD is now installed on your device! Open a browser and navigate to `h
 For a complete step-by-step walkthrough (including Ubuntu installation), see the [Installation Guide](https://www.projectnomad.us/install). For Windows users, see the [WSL2 install guide](https://www.projectnomad.us/install/wsl2) — community-supported path covering native Docker and Docker Desktop install routes.
 
 ### macOS (this fork)
-This fork adds a Spanish interface and runs on Apple Silicon and Intel Macs. See the [macOS guide](install/macos.md) (in Spanish).
+This fork adds a Spanish interface and a native Apple Silicon app, `NOMAD.app`, that runs without Docker and keeps its data next to it, so both can live on an external drive. See the [macOS guide](mac/README.md) (in Spanish).
+
+This is an independent community fork. It is not made, endorsed or supported by Crosstalk Solutions, owner of the Project NOMAD™ name; the official project is [Crosstalk-Solutions/project-nomad](https://github.com/Crosstalk-Solutions/project-nomad). The Spanish translation builds on work by [FuryNocturn](https://github.com/FuryNocturn/FNProject-NOMAD).
 
 ### Advanced Installation
 For more control over the installation process, copy and paste the [Docker Compose template](https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/refs/heads/main/install/management_compose.yaml) into a `docker-compose.yml` file and customize it to your liking (be sure to replace any placeholders with your actual values). Then, run `docker compose up -d` to start the Command Center and its dependencies. Note: this method is recommended for advanced users only, as it requires familiarity with Docker and manual configuration before starting.

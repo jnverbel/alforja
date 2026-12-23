@@ -1,3 +1,4 @@
+import { IS_NATIVE, STORAGE_ROOT, storageVolume } from '../utils/native_runtime.js'
 import Service from '#models/service'
 import InstalledResource from '#models/installed_resource'
 import { inject } from '@adonisjs/core'
@@ -394,7 +395,7 @@ export class SystemService {
         si.mem(),
         si.osInfo(),
         si.currentLoad(),
-        si.fsSize(),
+        IS_NATIVE ? storageVolume() : si.fsSize(),
         si.time(),
         si.graphics(),
       ])
@@ -531,7 +532,7 @@ export class SystemService {
         let savedGpuType: string | null | undefined = await KVStore.getValue('gpu.type') as string | undefined
         if (!savedGpuType) {
           try {
-            savedGpuType = (await readFile('/app/storage/.nomad-gpu-type', 'utf8')).trim()
+            savedGpuType = (await readFile(`${STORAGE_ROOT}/.nomad-gpu-type`, 'utf8')).trim()
           } catch {}
         }
         const amdEnabledRaw = await KVStore.getValue('ai.amdGpuAcceleration')

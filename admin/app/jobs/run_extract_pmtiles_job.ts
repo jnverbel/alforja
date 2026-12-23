@@ -1,3 +1,4 @@
+import { PMTILES_BINARY } from '../utils/native_runtime.js'
 import { Job, UnrecoverableError } from 'bullmq'
 import { spawn, ChildProcess } from 'child_process'
 import { createHash } from 'crypto'
@@ -6,7 +7,7 @@ import { basename, dirname, join } from 'path'
 import { QueueService } from '#services/queue_service'
 import logger from '@adonisjs/core/services/logger'
 import { DownloadProgressData } from '../../types/downloads.js'
-import { PMTILES_BINARY_PATH, buildPmtilesExtractArgs } from '../../constants/map_regions.js'
+import { buildPmtilesExtractArgs } from '../../constants/map_regions.js'
 import { deleteFileIfExists } from '../utils/fs.js'
 
 export interface RunExtractPmtilesJobParams {
@@ -132,7 +133,7 @@ export class RunExtractPmtilesJob {
         downloadThreads: 8,
         overfetch: 0.2,
       })
-      proc = spawn(PMTILES_BINARY_PATH, args, { stdio: ['ignore', 'pipe', 'pipe'] })
+      proc = spawn(PMTILES_BINARY, args, { stdio: ['ignore', 'pipe', 'pipe'] })
       RunExtractPmtilesJob.childProcesses.set(job.id!, proc)
 
       proc.stdout?.on('data', (chunk) => {
@@ -282,6 +283,9 @@ export class RunExtractPmtilesJob {
         // Already gone or locked — add() below will still report a meaningful error
       }
     }
+
+    // A cancel nobody was running to consume must not kill this new extract.
+    await (await queue.client).del(this.cancelKey(jobId))
 
     // Fewer attempts than HTTP downloads — a failed extract usually means the source URL
     // rotated or the CDN is throttling, and resuming mid-extract isn't supported by the CLI

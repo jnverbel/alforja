@@ -1,3 +1,4 @@
+import { PMTILES_BINARY } from '../utils/native_runtime.js'
 import { BaseStylesFile, MapLayer } from '../../types/maps.js'
 import {
   DownloadRemoteSuccessCallback,
@@ -29,7 +30,6 @@ import {
   EXTRACT_DEFAULT_MAX_ZOOM,
   EXTRACT_MAX_ZOOM,
   EXTRACT_MIN_ZOOM,
-  PMTILES_BINARY_PATH,
   WORLD_BASEMAP_FILENAME,
   WORLD_BASEMAP_MAX_ZOOM,
   WORLD_BASEMAP_SOURCE_NAME,
@@ -490,7 +490,7 @@ export class MapService implements IMapService {
       `[MapService] Extracting world basemap (z0-${WORLD_BASEMAP_MAX_ZOOM}) from ${info.url}`
     )
     try {
-      await execFileAsync(PMTILES_BINARY_PATH, args, {
+      await execFileAsync(PMTILES_BINARY, args, {
         timeout: WORLD_BASEMAP_EXTRACT_TIMEOUT_MS,
         maxBuffer: DRY_RUN_MAX_BUFFER,
       })
@@ -755,7 +755,7 @@ export class MapService implements IMapService {
     let stdout = ''
     let stderr = ''
     try {
-      const result = await execFileAsync(PMTILES_BINARY_PATH, args, {
+      const result = await execFileAsync(PMTILES_BINARY, args, {
         timeout: DRY_RUN_TIMEOUT_MS,
         maxBuffer: DRY_RUN_MAX_BUFFER,
         signal,

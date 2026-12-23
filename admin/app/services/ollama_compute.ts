@@ -18,13 +18,13 @@ import { mapGfxToHsaOverride, readHsaOverrideFromEnv } from '../utils/amd_hsa_ov
 export type OllamaComputeBackend = 'gpu' | 'cpu' | 'unknown'
 
 const INFERENCE_LINE_MARKER = 'msg="inference compute"'
-const GPU_LIBRARY_RE = /library=(CUDA|ROCm|Vulkan)\b/
+const GPU_LIBRARY_RE = /library=(CUDA|ROCm|Vulkan|Metal)\b/
 
 /**
  * Classify Ollama's compute backend from raw container log text.
  *
  * - 'gpu'     if any `inference compute` line reports a GPU backend
- *             (CUDA/ROCm/Vulkan). Ollama may emit a CPU line alongside a GPU
+ *             (CUDA/ROCm/Vulkan/Metal). Ollama may emit a CPU line alongside a GPU
  *             line (CPU is always listed as a fallback device), so a GPU line
  *             anywhere means the GPU is usable.
  * - 'cpu'     if `inference compute` lines exist but none report a GPU backend —
@@ -45,7 +45,7 @@ export function classifyOllamaComputeBackend(logText: string): OllamaComputeBack
   return 'unknown'
 }
 
-export type OllamaGpuLibrary = 'CUDA' | 'ROCm' | 'Vulkan'
+export type OllamaGpuLibrary = 'CUDA' | 'ROCm' | 'Vulkan' | 'Metal'
 
 export type OllamaGpuInfo = {
   library: OllamaGpuLibrary

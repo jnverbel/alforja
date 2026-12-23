@@ -62,6 +62,11 @@ export type RunDownloadJobParams = Omit<
      * path. The Kiwix rebuild still runs so the pack appears in the grid.
      */
     skip_embedding?: boolean
+    /**
+     * Leave the file out of the knowledge base unless the user indexes it. Set for the full
+     * Wikipedia, which would otherwise keep the AI indexing for days.
+     */
+    browse_only?: boolean
   }
 }
 

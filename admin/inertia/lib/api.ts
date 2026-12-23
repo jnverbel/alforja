@@ -1,3 +1,4 @@
+import type { FullContentStatus } from '../../types/full_content'
 import axios, { AxiosError, AxiosInstance } from 'axios'
 import {
   ListCatalogLanguagesResponse,
@@ -939,6 +940,26 @@ class API {
         after: number
         added: number
       }>('/zim/rescan-library')
+      return response.data
+    })()
+  }
+
+  async getFullContentStatus(refresh = false): Promise<FullContentStatus | undefined> {
+    return catchInternal(async () => {
+      const response = await this.client.get<FullContentStatus>('/full-content', {
+        params: refresh ? { refresh: 1 } : {},
+      })
+      return response.data
+    })()
+  }
+
+  async startFullContent(): Promise<
+    { success: boolean; reason?: 'offline' | 'space' } | undefined
+  > {
+    return catchInternal(async () => {
+      const response = await this.client.post<{ success: boolean; reason?: 'offline' | 'space' }>(
+        '/full-content'
+      )
       return response.data
     })()
   }

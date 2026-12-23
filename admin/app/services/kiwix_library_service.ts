@@ -1,3 +1,4 @@
+import { IS_NATIVE } from '../utils/native_runtime.js'
 import { XMLBuilder, XMLParser } from 'fast-xml-parser'
 import { readFile, writeFile, rename, readdir } from 'fs/promises'
 import { join } from 'path'
@@ -7,6 +8,11 @@ import logger from '@adonisjs/core/services/logger'
 import { randomUUID } from 'node:crypto'
 
 const CONTAINER_DATA_PATH = '/data'
+
+// En NOMAD.app no hay contenedor: Kiwix resuelve el nombre suelto junto al XML, y así la
+// biblioteca sigue sirviendo aunque el disco externo cambie de nombre.
+const zimPathForLibrary = (filename: string) =>
+  IS_NATIVE ? filename : `${CONTAINER_DATA_PATH}/${filename}`
 const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>\n'
 
 interface KiwixBook {
@@ -272,7 +278,7 @@ export class KiwixLibraryService {
         logger.warn(`[KiwixLibraryService] Skipping unreadable ZIM file: ${filename}`)
         continue
       }
-      const containerPath = `${CONTAINER_DATA_PATH}/${filename}`
+      const containerPath = zimPathForLibrary(filename)
       books.push({
         ...meta,
         // Override fields that must be derived locally, not from ZIM metadata
@@ -290,7 +296,7 @@ export class KiwixLibraryService {
 
   async addBook(filename: string): Promise<void> {
     const zimFilename = filename.endsWith('.zim') ? filename : `${filename}.zim`
-    const containerPath = `${CONTAINER_DATA_PATH}/${zimFilename}`
+    const containerPath = zimPathForLibrary(zimFilename)
 
     const filePath = this.getLibraryFilePath()
     let existingBooks: KiwixBook[] = []
@@ -334,7 +340,7 @@ export class KiwixLibraryService {
 
   async removeBook(filename: string): Promise<void> {
     const zimFilename = filename.endsWith('.zim') ? filename : `${filename}.zim`
-    const containerPath = `${CONTAINER_DATA_PATH}/${zimFilename}`
+    const containerPath = zimPathForLibrary(zimFilename)
 
     const filePath = this.getLibraryFilePath()
     let existingBooks: KiwixBook[] = []

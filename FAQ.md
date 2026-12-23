@@ -22,7 +22,7 @@ Long answer: Custom storage paths, mount points, and external drives (like iSCSI
 
 **WSL2 on Windows** is community-supported via the [WSL2 install guide](https://www.projectnomad.us/install/wsl2) — covers two install paths (native Docker and Docker Desktop) with all known gotchas documented and empirical performance numbers comparing WSL2 to bare-metal.
 
-**macOS** works in this fork, on Apple Silicon and Intel; see the [macOS guide](install/macos.md) (in Spanish). It is not supported by the original project.
+**macOS** works in this fork as a native app for Apple Silicon, without Docker; see the [macOS guide](mac/README.md) (in Spanish). It is not supported by the original project.
 
 **Other non-Debian Linux distros** aren't officially supported. See [Why does NOMAD require a Debian-based OS?](#why-does-nomad-require-a-debian-based-os) for details.
 

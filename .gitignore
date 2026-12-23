@@ -76,3 +76,6 @@ admin/storage
 # Python bytecode (install/nomad-translate helper scripts)
 __pycache__/
 *.pyc
+
+# App nativa de Mac: disco simulado, componentes descargados y compilados
+.salidas

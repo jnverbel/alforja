@@ -1,3 +1,4 @@
+import { IS_NATIVE } from '../utils/native_runtime.js'
 import { DockerService } from '#services/docker_service';
 import { SystemService } from '#services/system_service'
 import { SystemUpdateService } from '#services/system_update_service'
@@ -722,6 +723,11 @@ export default class SystemController {
      * user-modified so the seeder stops overwriting the user's changes. */
     async updateCustomApp({ request, response }: HttpContext) {
         const payload = await request.validateUsing(updateCustomAppValidator)
+
+        // En NOMAD.app el puerto, la versión y las carpetas los fija la propia app.
+        if (IS_NATIVE) {
+            return response.status(403).send({ success: false, message: 'Esta aplicación viene incluida en NOMAD y no necesita configurarse.' })
+        }
 
         const service = await Service.query().where('service_name', payload.service_name).first()
         if (!service) {

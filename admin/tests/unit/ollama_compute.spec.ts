@@ -246,3 +246,14 @@ test('diagnoseAmdCpuFallback on the #1377 box: keeps the hand-set override, flag
     suggestedHsaOverride: '11.0.0',
   })
 })
+
+test('reconoce la tarjeta gráfica de un Mac (Metal)', () => {
+  const linea =
+    'level=INFO msg="inference compute" id=0 library=Metal compute="" name=MTL0 description="Apple M4" total="11.8 GiB"'
+  assert.equal(classifyOllamaComputeBackend(linea), 'gpu')
+  assert.deepEqual(parseOllamaGpuFromLogs(linea), {
+    library: 'Metal',
+    name: 'Apple M4',
+    vramMiB: 12083,
+  })
+})

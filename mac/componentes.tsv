@@ -1,0 +1,9 @@
+# nombre	archivo	sha256	dirección
+node	node.tgz	e7131995759b61a0170b646010d2ad35a5d37b4cb0d471f3e8317eac6f742f3d	https://nodejs.org/dist/v22.23.5/node-v22.23.5-darwin-arm64.tar.gz
+mysql	mysql.tgz	282618afd5cb662b94ac837f210b0ccb87ef156dd4c03eb88e094702a5c9ea1f	https://dev.mysql.com/get/Downloads/MySQL-8.4/mysql-8.4.10-macos15-arm64.tar.gz
+valkey	valkey.tgz	3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8	https://github.com/valkey-io/valkey/archive/refs/tags/9.2.2.tar.gz
+kiwix	kiwix.tgz	222e8398ca50ac005a7e92cf0116e0c83e3c44c79cab0bb7f6537943d517e8d3	https://download.kiwix.org/release/kiwix-tools/kiwix-tools_macos-arm64-3.8.1.tar.gz
+qdrant	qdrant.tgz	c8590a9b3ec576d7c72e92bbcec449224f880389a5dc470e28b921d6379efa56	https://github.com/qdrant/qdrant/releases/download/v1.16.3/qdrant-aarch64-apple-darwin.tar.gz
+ollama	ollama.tgz	342db03df80bb9db84ff64246031bd5f70c09b59ff52fa5cc9aaae3476cc4a9d	https://github.com/ollama/ollama/releases/download/v0.33.3/ollama-darwin.tgz
+pmtiles	pmtiles.zip	a2aecc1228f4afee924fe1f396e08b39416c22399662baf52c31ac94f276416b	https://github.com/protomaps/go-pmtiles/releases/download/v1.30.2/go-pmtiles-1.30.2_Darwin_arm64.zip
+mapas	mapas.tar.gz	93181e170120fbb32d00ee1cd00c2f79a9c771e29573023bac54f512f80be370	https://github.com/Crosstalk-Solutions/project-nomad-maps/raw/5b444051914fbf4960be2e64c0fb11f507db7efd/base-assets.tar.gz

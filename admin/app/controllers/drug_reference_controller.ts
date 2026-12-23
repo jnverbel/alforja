@@ -1,3 +1,4 @@
+import { STORAGE_ROOT } from '../utils/native_runtime.js'
 import type { HttpContext } from '@adonisjs/core/http'
 import logger from '@adonisjs/core/services/logger'
 import { DrugReferenceService } from '#services/drug_reference_service'
@@ -266,7 +267,7 @@ export default class DrugReferenceController {
    * without container access. Reads only the last slice of the file.
    */
   async ingestLog({ request, response }: HttpContext) {
-    const LOG_PATH = '/app/storage/logs/admin.log'
+    const LOG_PATH = `${STORAGE_ROOT}/logs/admin.log`
     const TAIL_BYTES = 128 * 1024
     const limit = Math.min(Number(request.input('lines', 400)) || 400, 2000)
     try {

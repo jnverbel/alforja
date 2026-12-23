@@ -24,6 +24,7 @@ import api from '~/lib/api'
 import Alert from '~/components/Alert'
 import WhatsNewBanner from '~/components/WhatsNewBanner'
 import { SERVICE_NAMES } from '../../constants/service_names'
+import FullContentCard from '~/components/FullContentCard'
 import LinkTileModal from '~/components/LinkTileModal'
 import { IconPlus, IconPencil, IconTrash, IconExternalLink } from '@tabler/icons-react'
 import { useState } from 'react'
@@ -121,6 +122,8 @@ export default function Home(props: {
   // installing (curated Medicine tier). Gates the two medical-reference tiles
   // below so they only appear once the data exists.
   drugReferenceInstalled: boolean
+  /** NOMAD runs from an external disk, so the full content download is offered. */
+  fullContentAvailable: boolean
 }) {
   const { t } = useTranslation()
   const items: DashboardItem[] = []
@@ -258,6 +261,7 @@ export default function Home(props: {
         )
       }
       <WhatsNewBanner />
+      {props.fullContentAvailable && <FullContentCard />}
       {
         rerunBanner?.show && (
           <div className='flex justify-center items-center px-4 pt-4 w-full'>

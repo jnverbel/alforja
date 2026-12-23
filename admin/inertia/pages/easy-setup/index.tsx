@@ -1,3 +1,4 @@
+import { confirmDialog } from '~/lib/confirm_dialog'
 import { Head, router } from '@inertiajs/react'
 import { Trans, useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
@@ -595,7 +596,7 @@ export default function EasySetupWizard(props: {
   }
 
   // Toggle all services for a capability (only if not already installed)
-  const toggleCapability = (capability: Capability) => {
+  const toggleCapability = async (capability: Capability) => {
     // Don't allow toggling installed capabilities
     if (isCapabilityInstalled(capability)) return
 
@@ -611,7 +612,7 @@ export default function EasySetupWizard(props: {
         ingestPolicy !== 'Manual' ||
         remoteOllamaEnabled
       if (hasAiSelections) {
-        const confirmed = window.confirm(t('easySetup.step1.confirmDisableAi'))
+        const confirmed = await confirmDialog(t('easySetup.step1.confirmDisableAi'))
         if (!confirmed) return
       }
       setSelectedAiModels([])

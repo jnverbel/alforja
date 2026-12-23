@@ -1,3 +1,4 @@
+import { confirmDialog } from '~/lib/confirm_dialog'
 import { useState, useCallback, useRef, useMemo, useEffect } from 'react'
 import { Head, Link, router } from '@inertiajs/react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -407,7 +408,7 @@ export default function DrugReferenceIndex({
   const handleResetIngest = async () => {
     if (resetting) return
     if (
-      !window.confirm(t('medical.index.confirmRestart'))
+      !(await confirmDialog(t('medical.index.confirmRestart')))
     ) {
       return
     }

@@ -28,9 +28,10 @@ import { BROADCAST_CHANNELS } from '../../constants/broadcast.js'
 import { KIWIX_LIBRARY_CMD } from '../../constants/kiwix.js'
 import { DEFAULT_OLLAMA_CONTEXT_LENGTH } from '../../constants/ollama.js'
 import { withLogRotation } from '../utils/log_rotation.js'
+import { DOCKER_SOCKET_PATH, IS_NATIVE, STORAGE_ROOT } from '../utils/native_runtime.js'
 
 // Written by install_nomad.sh with the host AMD GPU's gfx target.
-const AMD_GFX_MARKER_PATH = '/app/storage/.nomad-amd-gfx'
+const AMD_GFX_MARKER_PATH = `${STORAGE_ROOT}/.nomad-amd-gfx`
 
 @inject()
 export class DockerService {
@@ -66,7 +67,7 @@ export class DockerService {
       this.docker = new Docker({ socketPath: '//./pipe/docker_engine' })
     } else {
       // Linux uses Unix socket
-      this.docker = new Docker({ socketPath: '/var/run/docker.sock' })
+      this.docker = new Docker({ socketPath: DOCKER_SOCKET_PATH })
     }
   }
 
@@ -251,7 +252,11 @@ export class DockerService {
       return null
     }
 
-    const hostname = process.env.NODE_ENV === 'production' ? serviceName : 'localhost'
+    const hostname = IS_NATIVE
+      ? '127.0.0.1'
+      : process.env.NODE_ENV === 'production'
+        ? serviceName
+        : 'localhost'
 
     // "https:8480" / "http:8480" — explicit scheme + port (e.g. an app serving its own TLS).
     const schemePort = service.ui_location?.match(/^(https?):(\d+)$/)
@@ -1055,6 +1060,12 @@ export class DockerService {
      **/
     const WIKIPEDIA_ZIM_URL =
       'https://github.com/Crosstalk-Solutions/project-nomad/raw/refs/heads/main/install/wikipedia_en_100_mini_2026-01.zim'
+    if (IS_NATIVE) {
+      // La muestra viene en la app y Kiwix arranca aunque no haya libros: nada que descargar.
+      await new KiwixLibraryService().rebuildFromDisk()
+      return
+    }
+
     const filename = 'wikipedia_en_100_mini_2026-01.zim'
     const filepath = join(process.cwd(), ZIM_STORAGE_PATH, filename)
     logger.info(`[DockerService] Kiwix Serve pre-install: Downloading ZIM file to ${filepath}`)
@@ -1494,7 +1505,7 @@ export class DockerService {
       // Secondary: install_nomad.sh writes the host-detected GPU type to a marker file in
       // the storage volume so the admin container (which lacks lspci) can read it.
       try {
-        const marker = (await readFile('/app/storage/.nomad-gpu-type', 'utf8')).trim()
+        const marker = (await readFile(`${STORAGE_ROOT}/.nomad-gpu-type`, 'utf8')).trim()
         if (marker === 'nvidia') {
           // Hardware present but Docker doesn't have nvidia runtime → toolkit missing
           logger.warn('[DockerService] NVIDIA GPU recorded in marker file but NVIDIA Container Toolkit is not installed')

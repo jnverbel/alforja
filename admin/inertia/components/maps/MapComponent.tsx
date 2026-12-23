@@ -1,3 +1,4 @@
+import { confirmDialog } from '~/lib/confirm_dialog'
 import { useTranslation } from 'react-i18next'
 import Map, {
   FullscreenControl,
@@ -188,9 +189,9 @@ export default function MapComponent({
     })
   }, [])
 
-  const confirmDiscardMarkerChanges = useCallback(() => {
+  const confirmDiscardMarkerChanges = useCallback(async () => {
     if (!hasUnsavedMarkerChanges) return true
-    return window.confirm(t('maps.discardChanges'))
+    return confirmDialog(t('maps.discardChanges'))
   }, [hasUnsavedMarkerChanges, t])
 
   useEffect(() => {
@@ -234,7 +235,8 @@ export default function MapComponent({
     }
 
     if (mapCommand.action === 'marker') {
-      if (!confirmDiscardMarkerChanges()) return
+      const goToMarker = async () => {
+        if (!(await confirmDiscardMarkerChanges())) return
 
       setTargetIndicator(null)
 
@@ -256,6 +258,8 @@ export default function MapComponent({
         setEditingMarkerId(null)
         setHasUnsavedMarkerChanges(false)
       }, 750)
+      }
+      void goToMarker()
     }
   }, [mapCommand, confirmDiscardMarkerChanges])
 
@@ -280,8 +284,8 @@ export default function MapComponent({
   }, [flyToLocationParams])
 
   const handleMapClick = useCallback(
-    (e: MapLayerMouseEvent) => {
-      if (!confirmDiscardMarkerChanges()) return
+    async (e: MapLayerMouseEvent) => {
+      if (!(await confirmDiscardMarkerChanges())) return
 
       setPlacingMarker({ lng: e.lngLat.lng, lat: e.lngLat.lat })
       setSelectedMarkerId(null)
@@ -444,10 +448,10 @@ export default function MapComponent({
                 longitude={marker.longitude}
                 latitude={marker.latitude}
                 anchor="bottom"
-                onClick={(e) => {
+                onClick={async (e) => {
                   e.originalEvent.stopPropagation()
 
-                  if (!confirmDiscardMarkerChanges()) return
+                  if (!(await confirmDiscardMarkerChanges())) return
 
                   setSelectedMarkerId(marker.id === selectedMarkerId ? null : marker.id)
                   setPlacingMarker(null)
@@ -493,8 +497,8 @@ export default function MapComponent({
                 setHasUnsavedMarkerChanges(false)
                 setTargetIndicator(null)
               }}
-              onCancel={() => {
-                if (!confirmDiscardMarkerChanges()) return
+              onCancel={async () => {
+                if (!(await confirmDiscardMarkerChanges())) return
 
                 setPlacingMarker(null)
                 setEditingMarkerId(null)
@@ -536,8 +540,8 @@ export default function MapComponent({
                 setEditingMarkerId(null)
                 setHasUnsavedMarkerChanges(false)
               }}
-              onCancel={() => {
-                if (!confirmDiscardMarkerChanges()) return
+              onCancel={async () => {
+                if (!(await confirmDiscardMarkerChanges())) return
 
                 setEditingMarkerId(null)
                 setHasUnsavedMarkerChanges(false)

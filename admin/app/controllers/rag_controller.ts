@@ -3,10 +3,9 @@ import { EmbedFileJob } from '#jobs/embed_file_job'
 import KbRatioRegistry from '#models/kb_ratio_registry'
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
-import app from '@adonisjs/core/services/app'
 import { randomBytes } from 'node:crypto'
 import { sanitizeFilename } from '../utils/fs.js'
-import { basename } from 'node:path'
+import { basename, join } from 'node:path'
 import { deleteFileSchema, embedFileSchema, estimateBatchSchema, fileSourceSchema, getJobStatusSchema } from '#validators/rag'
 import logger from '@adonisjs/core/services/logger'
 import { sanitizeCollectionName } from '../../constants/kb_collections.js'
@@ -27,9 +26,9 @@ export default class RagController {
     const sanitizedName = sanitizeFilename(uploadedFile.clientName)
 
     const fileName = `${sanitizedName}-${randomSuffix}.${uploadedFile.extname || 'txt'}`
-    const fullPath = app.makePath(RagService.UPLOADS_STORAGE_PATH, fileName)
+    const fullPath = join(process.cwd(), RagService.UPLOADS_STORAGE_PATH, fileName)
 
-    await uploadedFile.move(app.makePath(RagService.UPLOADS_STORAGE_PATH), {
+    await uploadedFile.move(join(process.cwd(), RagService.UPLOADS_STORAGE_PATH), {
       name: fileName,
     })
 
@@ -57,7 +56,7 @@ export default class RagController {
   public async getJobStatus({ request, response }: HttpContext) {
     const reqData = await request.validateUsing(getJobStatusSchema)
 
-    const fullPath = app.makePath(RagService.UPLOADS_STORAGE_PATH, reqData.filePath)
+    const fullPath = join(process.cwd(), RagService.UPLOADS_STORAGE_PATH, reqData.filePath)
     const status = await EmbedFileJob.getStatus(fullPath)
 
     if (!status.exists) {
