@@ -37,7 +37,7 @@ valkey() {
 valkey > "$C/valkey.log" 2>&1 & VALKEY=$!
 
 abrir node node.zip --strip-components 1 '*/node.exe' '*/LICENSE'
-abrir mysql mysql.zip --strip-components 1 --exclude '*debug*' --exclude '*/lib/*' \
+abrir mysql mysql.zip --strip-components 1 --exclude '*debug*' --exclude '*/lib/*' --exclude '*/sasl2/*' \
   '*/bin/mysqld.exe' '*/bin/mysqladmin.exe' '*/bin/mysqldump.exe' '*/bin/mysql.exe' '*/bin/*.dll' '*/share/*' '*/LICENSE'
 abrir kiwix kiwix.zip
 abrir qdrant qdrant.zip

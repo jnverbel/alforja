@@ -28,11 +28,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.23.5
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: C:/construccion/descargas
           key: alforja-windows-${{ hashFiles('windows/componentes.tsv') }}
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry
@@ -57,6 +57,21 @@ jobs:
         id: construir
         timeout-minutes: 40
         run: bash windows/construir.sh "$C" && df -h
+      # Se guarda aunque algo falle, para que la siguiente corrida no empiece de cero.
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        with:
+          path: C:/construccion/descargas
+          key: alforja-windows-${{ hashFiles('windows/componentes.tsv') }}
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        with:
+          path: |
+            ~/.cargo/registry
+            C:/construccion/target
+          key: alforja-rust-${{ hashFiles('mac/app/Cargo.lock') }}
       - name: Disco externo simulado
         if: ${{ steps.construir.outcome == 'success' }}
         id: disco
