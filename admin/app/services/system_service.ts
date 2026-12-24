@@ -1,6 +1,6 @@
 // Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { IS_NATIVE, STORAGE_ROOT, storageVolume } from '../utils/native_runtime.js'
-import { keepQueryShell } from '../utils/windows_queries.js'
+import { queriesReady } from '../utils/windows_queries.js'
 import Service from '#models/service'
 import InstalledResource from '#models/installed_resource'
 import { inject } from '@adonisjs/core'
@@ -392,7 +392,7 @@ export class SystemService {
 
   async getSystemInfo(): Promise<SystemInformationResponse | undefined> {
     try {
-      keepQueryShell()
+      await queriesReady()
       const [cpu, mem, os, currentLoad, fsSize, uptime, graphics] = await Promise.all([
         si.cpu(),
         si.mem(),

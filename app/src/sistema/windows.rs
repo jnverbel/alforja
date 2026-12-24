@@ -10,12 +10,14 @@ use std::{env, fs, io, mem, ptr};
 use serde_json::{Value, json};
 use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
 use windows_sys::Win32::Foundation::{
-    CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, INVALID_HANDLE_VALUE, LocalFree,
+    CloseHandle, ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, INVALID_HANDLE_VALUE, LocalFree,
 };
 use windows_sys::Win32::Security::Authorization::{
-    ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+    ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
 };
-use windows_sys::Win32::Security::SECURITY_ATTRIBUTES;
+use windows_sys::Win32::Security::{
+    GetTokenInformation, SECURITY_ATTRIBUTES, TOKEN_QUERY, TOKEN_USER, TokenUser,
+};
 use windows_sys::Win32::Storage::FileSystem::{CreateDirectoryW, GetVolumeInformationW, GetVolumePathNameW};
 use windows_sys::Win32::System::Console::{
     ATTACH_PARENT_PROCESS, AttachConsole, CTRL_C_EVENT, FreeConsole, GenerateConsoleCtrlEvent, GetStdHandle,
@@ -25,7 +27,7 @@ use windows_sys::Win32::System::JobObjects::*;
 use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
 use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows_sys::Win32::System::Threading::{
-    CREATE_NO_WINDOW, CreateMutexW, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SET_QUOTA,
+    CREATE_NO_WINDOW, CreateMutexW, GetCurrentProcess, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SET_QUOTA,
     PROCESS_TERMINATE,
 };
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
@@ -46,6 +48,7 @@ fn ancho(texto: impl AsRef<OsStr>) -> Vec<u16> {
 
 /// Cada programa vive en un «trabajo» de Windows, que alcanza también a sus hijos. Si la app
 /// desaparece, el sistema cierra el trabajo y con él todo lo que tenía adentro.
+/// Sirve igual para cualquier otro HANDLE que haya que cerrar.
 struct Trabajo(HANDLE);
 // SAFETY: un HANDLE es un número válido en todo el proceso; Windows admite usarlo desde cualquier hilo.
 unsafe impl Send for Trabajo {}
@@ -344,15 +347,54 @@ pub fn enlazar(destino: &Path, enlace: &Path) -> io::Result<()> {
     junction::create(destino, enlace)
 }
 
+/// Identificador de la cuenta que abrió la app, como `S-1-5-21-…`.
+fn mi_cuenta() -> io::Result<String> {
+    // Alineado como lo pide TOKEN_USER; una cuenta ocupa menos de 100 bytes.
+    let mut datos = [0u64; 32];
+    // SAFETY: el búfer mide lo que se indica y vive hasta el final; Windows reserva el texto,
+    // que termina en NUL y se libera aquí.
+    unsafe {
+        let mut permiso = ptr::null_mut();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut permiso) == 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let permiso = Trabajo(permiso);
+        let mut medida = 0;
+        let mut texto = ptr::null_mut();
+        if GetTokenInformation(
+            permiso.0,
+            TokenUser,
+            datos.as_mut_ptr().cast(),
+            mem::size_of_val(&datos) as u32,
+            &mut medida,
+        ) == 0
+            || ConvertSidToStringSidW((*datos.as_ptr().cast::<TOKEN_USER>()).User.Sid, &mut texto)
+                == 0
+        {
+            return Err(io::Error::last_os_error());
+        }
+        let largo = (0..).take_while(|i| *texto.add(*i) != 0).count();
+        let cuenta = String::from_utf16_lossy(std::slice::from_raw_parts(texto, largo));
+        LocalFree(texto.cast());
+        Ok(cuenta)
+    }
+}
+
 pub fn carpeta_privada(ruta: &Path) -> Result<(), String> {
     if fs::symlink_metadata(ruta).is_ok() {
         // Borra las uniones, no lo que hay al otro lado; una prueba lo comprueba.
         fs::remove_dir_all(ruta).map_err(|e| {
-            format!("No se pudo preparar «{}». Puede que otro usuario de este PC tenga Alforja abierta.\n{e}", ruta.display())
+            format!(
+                "No se pudo preparar «{}». Si otra cuenta de este PC tiene Alforja abierta, \
+                 ciérrala. Si no, borra esa carpeta con una cuenta de administrador; ahí no hay \
+                 datos tuyos.\n{e}",
+                ruta.display()
+            )
         })?;
     }
-    // Nace ya cerrada: solo entran quien la crea, el sistema y los administradores.
-    let permisos = ancho("D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)");
+    // Nace ya cerrada: solo entran esta cuenta, el sistema y los administradores.
+    let cuenta = mi_cuenta().map_err(|e| format!("No se pudo leer la cuenta de Windows: {e}"))?;
+    let permisos = ancho(format!("D:P(A;OICI;FA;;;{cuenta})(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"));
     let carpeta = ancho(ruta);
     // SAFETY: los textos terminan en NUL; el descriptor lo reserva Windows y se libera aquí.
     let creada = unsafe {
@@ -389,12 +431,15 @@ pub fn unica() -> Result<Unica, String> {
     unsafe {
         let m = CreateMutexW(ptr::null(), 0, nombre.as_ptr());
         let error = GetLastError();
-        let abierta = || Err("Alforja ya está abierta en este PC.".to_string());
-        if m.is_null() {
-            return abierta();
+        let m = (!m.is_null()).then(|| Trabajo(m));
+        match (m, error) {
+            // Con otra cuenta, Windows niega el acceso en vez de decir que ya existe.
+            (_, ERROR_ALREADY_EXISTS | ERROR_ACCESS_DENIED) => {
+                Err("Alforja ya está abierta en este PC.".into())
+            }
+            (Some(m), _) => Ok(Unica(m)),
+            (None, e) => Err(io::Error::from_raw_os_error(e as i32).to_string()),
         }
-        let m = Trabajo(m);
-        if error == ERROR_ALREADY_EXISTS { abierta() } else { Ok(Unica(m)) }
     }
 }
 
@@ -492,6 +537,11 @@ mod pruebas {
     #[test]
     fn reconoce_el_formato_del_disco() {
         assert_eq!(formato_de_disco(Path::new(r"C:\Windows")).unwrap(), "NTFS");
+    }
+
+    #[test]
+    fn lee_la_cuenta() {
+        assert!(mi_cuenta().unwrap().starts_with("S-1-5-"));
     }
 
     #[test]
