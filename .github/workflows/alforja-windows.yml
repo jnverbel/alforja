@@ -77,6 +77,8 @@ jobs:
         with:
           name: Alforja-Windows
           path: C:/construccion/Alforja
+          # Sin esto se pierde public/assets/.vite y el panel no abre.
+          include-hidden-files: true
           retention-days: 7
           compression-level: 6
       - name: Disco externo simulado

@@ -9,10 +9,11 @@ use std::{env, fs, io, mem, ptr};
 
 use serde_json::{Value, json};
 use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
-use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
+use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{GetVolumeInformationW, GetVolumePathNameW};
 use windows_sys::Win32::System::Console::{
-    ATTACH_PARENT_PROCESS, AttachConsole, CTRL_C_EVENT, FreeConsole, GenerateConsoleCtrlEvent, SetConsoleCtrlHandler,
+    ATTACH_PARENT_PROCESS, AttachConsole, CTRL_C_EVENT, FreeConsole, GenerateConsoleCtrlEvent, GetStdHandle,
+    STD_ERROR_HANDLE, STD_OUTPUT_HANDLE, SetConsoleCtrlHandler, SetStdHandle,
 };
 use windows_sys::Win32::System::JobObjects::*;
 use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
@@ -108,8 +109,17 @@ pub fn mandar_control_c(pid: u32) {
 
 /// La app no abre consola propia; para `--sin-ventana` se usa la de quien la llamó.
 pub fn usar_la_consola() {
-    // SAFETY: si no hay consola, no hace nada.
-    unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
+    // Unirse a la consola cambia las salidas; si ya iban a un archivo, se dejan como estaban.
+    // SAFETY: los HANDLE son los del propio proceso; si no hay consola, no hace nada.
+    unsafe {
+        let antes = [STD_OUTPUT_HANDLE, STD_ERROR_HANDLE].map(|s| (s, GetStdHandle(s)));
+        AttachConsole(ATTACH_PARENT_PROCESS);
+        for (salida, valor) in antes {
+            if !valor.is_null() && valor != INVALID_HANDLE_VALUE {
+                SetStdHandle(salida, valor);
+            }
+        }
+    }
 }
 
 /// Quien abrió la app pudo dejar Control+C desactivado, y los programas lo heredarían.

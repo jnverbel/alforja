@@ -1,6 +1,7 @@
 //! Procesos vigilados: se reinician si se caen y se apagan todos con la app, incluso si la
 //! app se cierra a la fuerza.
 
+use std::net::Ipv4Addr;
 use std::fs::{self, File};
 #[cfg(unix)]
 use std::io::BufRead;
@@ -10,6 +11,8 @@ use std::process::{ChildStdin, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
 use tokio::process::{Child, Command};
 use tokio::sync::{oneshot, watch};
 use tokio::task::JoinHandle;
@@ -26,6 +29,8 @@ pub struct Receta {
     pub registro: PathBuf,
     /// Cuánto se espera un cierre ordenado antes de forzarlo.
     pub gracia: Duration,
+    /// Para lo que no atiende la orden del sistema: puerto y mensaje con que se le pide cerrar.
+    pub despedida: Option<(u16, &'static str)>,
 }
 
 impl Receta {
@@ -116,7 +121,7 @@ async fn mantener(
                 }
                 let salida = tokio::select! {
                     s = hijo.wait() => s,
-                    _ = senal.changed() => apagar(&mut hijo, pid, receta.gracia).await,
+                    _ = senal.changed() => apagar(&mut hijo, pid, &receta).await,
                 };
                 // Si el principal murió solo, sus hijos no deben quedar sueltos.
                 sistema::forzar_cierre(pid);
@@ -151,16 +156,31 @@ async fn mantener(
 async fn apagar(
     hijo: &mut Child,
     pid: u32,
-    gracia: Duration,
+    receta: &Receta,
 ) -> std::io::Result<std::process::ExitStatus> {
-    sistema::pedir_cierre(pid);
-    match tokio::time::timeout(gracia, hijo.wait()).await {
+    let avisado = match receta.despedida {
+        Some((puerto, mensaje)) => despedir(puerto, mensaje).await.is_ok(),
+        None => false,
+    };
+    if !avisado {
+        sistema::pedir_cierre(pid);
+    }
+    match tokio::time::timeout(receta.gracia, hijo.wait()).await {
         Ok(s) => s,
         Err(_) => {
             sistema::forzar_cierre(pid);
             hijo.wait().await
         }
     }
+}
+
+async fn despedir(puerto: u16, mensaje: &str) -> std::io::Result<()> {
+    let conexion = TcpStream::connect((Ipv4Addr::LOCALHOST, puerto));
+    let mut c = tokio::time::timeout(Duration::from_secs(2), conexion).await??;
+    c.write_all(mensaje.as_bytes()).await?;
+    // Se espera a que cuelgue: cerrar antes podría descartar el mensaje.
+    let _ = tokio::time::timeout(Duration::from_secs(5), c.read(&mut [0; 64])).await;
+    Ok(())
 }
 
 /// Proceso aparte que recuerda qué está encendido. Si la app desaparece sin despedirse, se
@@ -252,6 +272,7 @@ mod pruebas {
             carpeta: carpeta.into(),
             registro: carpeta.join("prueba.log"),
             gracia: Duration::from_millis(300),
+            despedida: None,
         }
     }
 

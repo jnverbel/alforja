@@ -323,6 +323,7 @@ impl Motor {
             carpeta,
             registro: self.registro(c),
             gracia: Duration::from_secs(15),
+            despedida: None,
         })
     }
 }

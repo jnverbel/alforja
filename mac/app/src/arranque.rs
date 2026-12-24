@@ -256,6 +256,7 @@ async fn crear_base(rutas: &Rutas, guardia: &Guardia) -> Result<(), String> {
         carpeta: rutas.trabajo.clone(),
         registro: rutas.registros().join("base-creacion.log"),
         gracia: Duration::from_secs(5),
+        despedida: None,
     };
     correr(creacion, guardia).await?;
     sistema::mover(&nueva, &rutas.base("mysql")).map_err(|e| e.to_string())
@@ -336,6 +337,7 @@ fn receta_mysql(rutas: &Rutas, claves: &Claves) -> Result<Receta, String> {
         carpeta: rutas.trabajo.clone(),
         registro: rutas.registros().join("base.log"),
         gracia: Duration::from_secs(60),
+        despedida: None,
     })
 }
 
@@ -353,6 +355,8 @@ fn receta_colas(rutas: &Rutas) -> Receta {
         carpeta: datos,
         registro: rutas.registros().join("colas.log"),
         gracia: Duration::from_secs(20),
+        // En Windows, Valkey no atiende Control+C.
+        despedida: cfg!(windows).then_some((PUERTO_COLAS, "SHUTDOWN\r\n")),
     }
 }
 
@@ -391,6 +395,7 @@ fn receta_panel(rutas: &Rutas, claves: &Claves, nombre: &str, orden: &[&str]) ->
         carpeta: rutas.trabajo.clone(),
         registro: rutas.registros().join(format!("{nombre}.log")),
         gracia: Duration::from_secs(15),
+        despedida: None,
     }
 }
 

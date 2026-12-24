@@ -49,7 +49,7 @@ node windows/probar.mjs 'R:\Alforja' capturas primera
 - **Motor**: el panel le habla por `\\.\pipe\alforja-motor`.
 - **Cierre**: a cada programa se le pide con Control+C. Si la app se cierra a la fuerza, Windows cierra todo lo que ella abrió.
 - **Lector de libros** (`modulos.sh`): no se publica para Windows, así que se compila con la biblioteca oficial de openZIM.
-- **Valkey** (`componentes.sh`): tampoco se publica para Windows y se compila con MSYS2.
+- **Valkey** (`valkey.sh`): tampoco se publica para Windows y se compila con MSYS2.
 - **IA**: usa tarjetas NVIDIA y las compatibles con Vulkan. Sin una de ellas funciona con el procesador, más despacio.
 
 ## Límites

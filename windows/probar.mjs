@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { existsSync, mkdirSync, openSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { setTimeout as dormir } from 'node:timers/promises'
 
@@ -61,11 +61,13 @@ const lista = () => esperar('encendido', async () => (await fetch(`${PANEL}/api/
 async function encender() {
   const inicio = Date.now()
   const mensajes = join(capturas, `${etapa}-mensajes.txt`)
-  const salida = openSync(mensajes, 'w')
-  const consola = spawn('cmd.exe', ['/d', '/c', 'start', '/wait', '/b', '""', `"${EXE}"`, '--sin-ventana'], {
+  // Desde un .cmd, la consola espera a la app y le pasa a dónde escribir.
+  const orden = join(capturas, 'encender.cmd')
+  writeFileSync(orden, '@"%ALFORJA%" --sin-ventana > "%MENSAJES%" 2>&1\r\n')
+  const consola = spawn('cmd.exe', ['/d', '/c', orden.replaceAll('/', '\\')], {
     windowsHide: true,
-    windowsVerbatimArguments: true,
-    stdio: ['ignore', salida, salida],
+    stdio: 'ignore',
+    env: { ...process.env, ALFORJA: EXE, MENSAJES: mensajes },
   })
   const cerro = new Promise((_, fallar) => consola.once('exit', (c) => fallar(new Error(`la app se cerró (${c})`))))
   await Promise.race([lista(), cerro]).catch((e) => {

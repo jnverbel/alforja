@@ -7,34 +7,12 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 C="${1:?Falta la carpeta de construcción}"
 mkdir -p "$C"; C="$(cd "$C" && pwd)"
 source "$RAIZ/mac/comun.sh"
-MSYS2="${MSYS2:-/c/msys64}"
 # El tar de Git no abre archivos .zip; el de Windows sí.
 TAR="$(cygpath "$SYSTEMROOT")/System32/tar.exe"
 
 bajar_lista "$RAIZ/windows/componentes.tsv"
 
-# Valkey no se publica para Windows. Se compila con MSYS2, que le da lo que espera de Linux.
-valkey() {
-  local huella; huella="$(huella_de "$D/valkey.tgz")"
-  [ "$(cat "$O/valkey/HUELLA" 2>/dev/null)" != "$huella" ] || return 0
-  rm -rf "$O/valkey"; mkdir -p "$O/valkey"
-  MSYSTEM=MSYS CHERE_INVOKING=1 "$MSYS2/usr/bin/bash" -lc '
-    set -euo pipefail
-    pacman -S --noconfirm --needed gcc make
-    T="$(mktemp -d)"; trap "rm -rf \"$T\"" EXIT
-    tar -xf "$(cygpath -u "$1")" -C "$T" --strip-components 1
-    make -C "$T/src" -j"$(nproc)" BUILD_TLS=no MALLOC=libc CFLAGS=-D_GNU_SOURCE valkey-server
-    S="$(cygpath -u "$2")"
-    strip "$T/src/valkey-server.exe"
-    cp "$T/src/valkey-server.exe" "$T/COPYING" "$S/"
-    ldd "$T/src/valkey-server.exe" | grep -o " /usr/bin/[^ ]*" | sort -u | xargs -I{} cp {} "$S/"
-    pacman -Q msys2-runtime gcc-libs > "$S/COPYING-MSYS2"
-    cat /usr/share/licenses/msys2-runtime/* /usr/share/licenses/gcc-libs/* >> "$S/COPYING-MSYS2" 2>/dev/null || true
-  ' _ "$(cygpath -m "$D/valkey.tgz")" "$(cygpath -m "$O/valkey")"
-  echo "$huella" > "$O/valkey/HUELLA"
-}
-
-valkey > "$C/valkey.log" 2>&1 & VALKEY=$!
+bash "$RAIZ/windows/valkey.sh" "$C" > "$C/valkey.log" 2>&1 & VALKEY=$!
 
 abrir node node.zip --strip-components 1 '*/node.exe' '*/LICENSE'
 abrir mysql mysql.zip --strip-components 1 --exclude '*debug*' --exclude '*/lib/*' --exclude '*/sasl2/*' \
