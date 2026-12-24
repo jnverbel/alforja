@@ -17,7 +17,7 @@
             # liberaría textos que reservó el otro.
             "RuntimeLibrary": 2,
             "ExceptionHandling": 1,
-            "AdditionalOptions": ["/std:c++17", "/utf-8"],
+            "AdditionalOptions": ["/std:c++20", "/utf-8"],
           },
         },
       },

@@ -5,6 +5,7 @@
 set -euo pipefail
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 C="${1:?Falta la carpeta de construcción}"
+mkdir -p "$C"; C="$(cd "$C" && pwd)"
 source "$RAIZ/mac/comun.sh"
 MSYS2="${MSYS2:-/c/msys64}"
 # El tar de Git no abre archivos .zip; el de Windows sí.
