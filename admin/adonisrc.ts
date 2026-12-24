@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { defineConfig } from '@adonisjs/core/app'
 
 export default defineConfig({
@@ -57,6 +58,7 @@ export default defineConfig({
     () => import('#providers/kiwix_migration_provider'),
     () => import('#providers/qdrant_restart_policy_provider'),
     () => import('#providers/version_check_provider'),
+    () => import('#providers/windows_queries_provider'),
     () => import('#providers/gpu_passthrough_remediation_provider'),
     () => import('#providers/drug_install_row_provider'),
   ],

@@ -108,6 +108,13 @@ async function preguntarAlModelo() {
 
 const libros = async () => ((await pedir('/api/zim/list')).files ?? []).map((f) => f.name)
 
+/** Los libros que de verdad muestra la biblioteca, no los que hay en el disco. */
+const enBiblioteca = (titulo) => esperar(`${titulo} en la biblioteca`, async () => {
+  const t = await (await fetch('http://127.0.0.1:48090/catalog/v2/entries')).text()
+  const libro = t.match(/href="\/content\/([^"]+)"/)?.[1]
+  return libro && (await fetch(`http://127.0.0.1:48090/content/${libro}`)).ok && libro
+}, 60)
+
 async function capturar(paginas) {
   const { chromium } = createRequire(join(process.cwd(), 'x.js'))('playwright')
   const navegador = await chromium.launch()
@@ -143,19 +150,18 @@ pasos.primera = [
   ['la biblioteca abre y busca', async () => {
     const inicio = await (await fetch('http://127.0.0.1:48090/')).text()
     assert.match(inicio, /class="cabecera"/)
-    const catalogo = await esperar('el libro de muestra', async () => {
-      const t = await (await fetch('http://127.0.0.1:48090/catalog/v2/entries')).text()
-      return t.includes('<entry>') && t
-    }, 60)
-    const libro = catalogo.match(/href="\/content\/([^"]+)"/)[1]
+    const libro = await enBiblioteca('el libro de muestra')
     const r = await fetch(`http://127.0.0.1:48090/search?books.name=${encodeURIComponent(libro)}&pattern=world`)
-    assert.ok([200, 404, 400].includes(r.status), `búsqueda: ${r.status}`)
-    assert.equal((await fetch(`http://127.0.0.1:48090/content/${libro}`)).status, 200)
+    assert.equal(r.status, 200, 'la búsqueda falló')
+    assert.match(await r.text(), /href="\/content\//, 'la búsqueda no encontró nada')
   }],
   ['el lector del panel lee los datos del libro', async () => {
     await pedir('/api/zim/rescan-library', { json: {} })
     const xml = readFileSync(join(DATOS, 'storage', 'zim', 'kiwix-library.xml'), 'utf8')
     assert.match(xml, /articleCount="\d+"/)
+    // La biblioteca relee la lista sola, un momento después.
+    await dormir(5000)
+    await enBiblioteca('el libro de muestra, después de actualizar la lista,')
   }],
   ['muestra los datos del equipo', async () => {
     // El índice de PowerShell se prepara en segundo plano al abrir.
@@ -213,7 +219,8 @@ pasos.primera = [
     await fetch('http://127.0.0.1:48090/catalog/v2/entries')
     await pedir('/api/zim/repetido.zim', { method: 'DELETE' })
     assert.ok(!readdirSync(zim).includes('repetido.zim'))
-    await esperar('la biblioteca otra vez', async () => (await fetch('http://127.0.0.1:48090/')).ok, 30)
+    await dormir(5000)
+    await enBiblioteca('el libro de muestra, después de borrar otro,')
   }],
   ['las pantallas se ven', () => capturar([
     ['inicio', '/home'], ['inicio-celular', '/home', 390], ['mapas', '/maps'], ['chat', '/chat'],
@@ -225,7 +232,7 @@ pasos.primera = [
 pasos.segunda = [
   ['conserva los datos con otra letra de disco', async () => {
     consola = await encender()
-    assert.ok((await libros()).length > 0)
+    await enBiblioteca('el libro de muestra')
     assert.ok((await pedir('/api/maps/regions')).files.some((f) => /mc/i.test(f.name)))
     await esperar('la IA', async () => (await fetch('http://127.0.0.1:48434/api/version')).ok, 90)
     await preguntarAlModelo()

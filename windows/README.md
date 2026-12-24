@@ -55,7 +55,7 @@ node windows/probar.mjs 'R:\Alforja' capturas primera
 
 ## Límites
 
-- Otras cuentas del mismo PC pueden leer `Alforja Datos` mientras el disco está conectado. No se restringe porque el disco dejaría de abrir en otro PC.
+- En un disco externo, cualquier cuenta del PC puede leer y cambiar `Alforja Datos` mientras está conectado. Es a propósito: con los permisos de una sola cuenta, el disco no abriría en otro PC. En el disco interno no se abren.
 - Conviene cerrar la app antes de apagar el PC: Windows da pocos segundos para guardar. Si se apaga con ella abierta, la base de datos se recupera sola al volver a abrir.
 - Los mismos de la [versión para Mac](../mac/README.md#límites).
 - La ventana necesita Microsoft Edge WebView2, que Windows 11 ya trae. En un Windows 10 sin él, la app avisa.

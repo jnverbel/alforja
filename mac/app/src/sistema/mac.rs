@@ -108,9 +108,6 @@ pub fn equipo() -> Value {
     })
 }
 
-/// Solo hace falta en Windows.
-pub fn indexar_consultas(_entorno: Vec<(String, String)>) {}
-
 /// Abre una dirección o una carpeta con el programa que el usuario tenga elegido.
 pub fn abrir(que: &OsStr) {
     let _ = Command::new("/usr/bin/open").arg(que).spawn();
@@ -148,6 +145,10 @@ fn formato_de_disco(ruta: &Path) -> io::Result<String> {
     };
     let letras = info.f_fstypename.iter().take_while(|c| **c != 0).map(|c| *c as u8).collect();
     Ok(String::from_utf8(letras).unwrap_or_default())
+}
+
+pub fn crear_datos(ruta: &Path) -> io::Result<()> {
+    fs::create_dir_all(ruta)
 }
 
 pub fn enlazar(destino: &Path, enlace: &Path) -> io::Result<()> {

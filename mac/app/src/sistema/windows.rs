@@ -3,7 +3,7 @@ use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::sync::{LazyLock, Mutex};
 use std::{env, fs, io, mem, ptr};
 
@@ -264,32 +264,6 @@ pub fn equipo() -> Value {
     })
 }
 
-/// El panel lee los datos del equipo con PowerShell, que la primera vez revisa todos sus
-/// módulos y guarda un índice, pero solo si sigue abierto varios segundos. Las consultas del
-/// panel son cortas y nunca lo guardarían: cada una tardaría veinte segundos o más.
-pub fn indexar_consultas(entorno: Vec<(String, String)>) {
-    let sistema = env::var("SystemRoot").unwrap_or(r"C:\Windows".into());
-    let mut c = Command::new(format!(r"{sistema}\System32\WindowsPowerShell\v1.0\powershell.exe"));
-    c.args(["-NoProfile", "-NonInteractive", "-Command"])
-        .arg("Get-CimInstance Win32_OperatingSystem | Out-Null; Get-Module -ListAvailable | Out-Null; Start-Sleep 15")
-        .env_clear()
-        .envs(entorno)
-        // Fuera de los datos y de la carpeta de trabajo, para no estorbar al cerrar.
-        .current_dir(&sistema)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    separar(&mut c);
-    if let Ok(mut hijo) = c.spawn() {
-        // Si la app se cierra antes, el sistema lo cierra con ella.
-        let _ = adoptar(hijo.id());
-        std::thread::spawn(move || {
-            let _ = hijo.wait();
-            soltar(hijo.id());
-        });
-    }
-}
-
 pub fn abrir(que: &OsStr) {
     let (verbo, que) = (ancho("open"), ancho(que));
     // SAFETY: los textos terminan en NUL y viven hasta el final de la llamada.
@@ -340,6 +314,25 @@ fn formato_de_disco(ruta: &Path) -> io::Result<String> {
     }
     let fin = nombre.iter().position(|c| *c == 0).unwrap_or(nombre.len());
     Ok(String::from_utf16_lossy(&nombre[..fin]))
+}
+
+/// Crea la carpeta de datos. En un disco externo la abre a cualquier cuenta: si no, lo que
+/// guarda una puede quedar de solo lectura para las demás, y el disco no serviría en otro PC.
+pub fn crear_datos(ruta: &Path) -> io::Result<()> {
+    if ruta.exists() {
+        return Ok(());
+    }
+    fs::create_dir_all(ruta)?;
+    let interno = env::var("SystemDrive").unwrap_or("C:".into()).to_uppercase();
+    if !ruta.to_string_lossy().to_uppercase().starts_with(&interno) {
+        // S-1-5-11 son los usuarios con sesión iniciada, en cualquier idioma de Windows.
+        let _ = Command::new("icacls")
+            .arg(ruta)
+            .args(["/grant", "*S-1-5-11:(OI)(CI)M"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+    }
+    Ok(())
 }
 
 /// Las uniones de carpetas no piden permisos de administrador, a diferencia de los enlaces

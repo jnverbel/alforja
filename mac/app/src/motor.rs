@@ -282,7 +282,8 @@ impl Motor {
         let mut fijo = |k: &str, v: String| entorno.push((k.into(), v));
         let (programa, args, carpeta) = match p.servicio {
             "nomad_kiwix_server" => {
-                let biblioteca = contenido.join("zim/kiwix-library.xml");
+                // Por partes: en Windows, Kiwix busca los libros en otra carpeta si la ruta trae `/`.
+                let biblioteca = contenido.join("zim").join("kiwix-library.xml");
                 if !biblioteca.exists() {
                     self.catalogar(&biblioteca)?;
                 }
@@ -386,7 +387,7 @@ fn reparar_descargas(carpeta: &Path) {
 pub fn entorno_basico(rutas: &Rutas) -> Vec<(String, String)> {
     let casa = rutas.datos.join("casa").to_string_lossy().into_owned();
     let temporal = rutas.trabajo.to_string_lossy().into_owned();
-    // Ver `sistema::indexar_consultas`.
+    // Ver `windows_queries.ts` en el panel.
     let indice = format!("{casa}\\indice-powershell");
     let propias: &[(&str, &String)] = if cfg!(windows) {
         &[

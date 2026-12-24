@@ -58,7 +58,8 @@ fn escribir_privado(archivo: &Path, texto: &str) -> Result<(), String> {
 
 /// Impide abrir dos veces los mismos datos. Se libera al soltar el archivo.
 fn candado(rutas: &Rutas) -> Result<File, String> {
-    let f = File::create(rutas.datos.join(".candado")).map_err(|e| e.to_string())?;
+    let f = File::create(rutas.datos.join(".candado"))
+        .map_err(|e| format!("No se puede escribir en «{}»: {e}", rutas.datos.display()))?;
     if f.try_lock().is_err() {
         return Err("Alforja ya está abierta con estos datos.".into());
     }
@@ -104,7 +105,7 @@ impl Nomad {
             sistema::mover(&anterior, &rutas.datos)
                 .map_err(|e| format!("No se pudo renombrar «{}»: {e}", anterior.display()))?;
         }
-        fs::create_dir_all(&rutas.datos)
+        sistema::crear_datos(&rutas.datos)
             .map_err(|e| format!("No se pudo escribir en «{}»: {e}", rutas.datos.display()))?;
         let candado = candado(&rutas)?;
         esperar_puertos_libres().await?;
@@ -161,7 +162,6 @@ impl Nomad {
         let motor = self.motor.clone();
         let aplicaciones = tokio::spawn(async move { motor.encender_pendientes().await });
         let construccion = actualizar.then_some(construccion);
-        sistema::indexar_consultas(entorno_basico(rutas));
         let resultado = self.panel(rutas, claves, guardia, construccion, avisar).await;
         let _ = aplicaciones.await;
         resultado
