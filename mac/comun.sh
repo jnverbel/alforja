@@ -41,12 +41,12 @@ abrir() { # nombre archivo argumentos-de-tar...
 portada() {
   local PUERTO=48999 KIWIX
   echo '<library version="20110515"/>' > "$C/vacia.xml"
-  "$O/kiwix/kiwix-serve" --library "$C/vacia.xml" --address=127.0.0.1 --port=$PUERTO > /dev/null 2>&1 & KIWIX=$!
+  "$O/kiwix/kiwix-serve" --library "$C/vacia.xml" --address=127.0.0.1 --port=$PUERTO > "$C/portada.log" 2>&1 & KIWIX=$!
   curl -fsS --retry 20 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PUERTO/" \
     | awk -v pieza="$RAIZ/mac/biblioteca.html" '/<\/head>/ { while ((getline l < pieza) > 0) print l } { print }' \
     > "$O/kiwix/portada.html" || true
-  kill $KIWIX; rm "$C/vacia.xml"
-  grep -q 'class="cabecera"' "$O/kiwix/portada.html" || { echo "Error: no se generó la portada de la biblioteca" >&2; exit 1; }
+  kill $KIWIX || true; rm "$C/vacia.xml"
+  grep -q 'class="cabecera"' "$O/kiwix/portada.html" || { cat "$C/portada.log" >&2; echo "Error: no se generó la portada de la biblioteca" >&2; exit 1; }
 }
 
 # Mapa del mundo de baja resolución, el mismo que descarga el panel.

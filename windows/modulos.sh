@@ -15,7 +15,7 @@ npm rebuild better-sqlite3 --foreground-scripts
 
 cd node_modules/@openzim/libzim
 rm -rf download && mkdir download
-unzip -q "$D/libzim.zip" -d download
+"$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$D/libzim.zip" -C download
 cp "$RAIZ/windows/libzim.gyp" binding.gyp
 "$RAIZ/admin/node_modules/.bin/node-gyp" rebuild
 cp download/bin/*.dll build/Release/
