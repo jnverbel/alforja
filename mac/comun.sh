@@ -41,7 +41,8 @@ abrir() { # nombre archivo argumentos-de-tar...
 portada() {
   local PUERTO=48999 KIWIX
   echo '<library version="20110515"/>' > "$C/vacia.xml"
-  "$O/kiwix/kiwix-serve" --library "$C/vacia.xml" --address=127.0.0.1 --port=$PUERTO > "$C/portada.log" 2>&1 & KIWIX=$!
+  # Ruta relativa: en Windows, Kiwix no entiende las que llevan `/` después de la unidad.
+  (cd "$C" && exec "$O/kiwix/kiwix-serve" --library vacia.xml --address=127.0.0.1 --port=$PUERTO > portada.log 2>&1) & KIWIX=$!
   curl -fsS --retry 20 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PUERTO/" \
     | awk -v pieza="$RAIZ/mac/biblioteca.html" '/<\/head>/ { while ((getline l < pieza) > 0) print l } { print }' \
     > "$O/kiwix/portada.html" || true
