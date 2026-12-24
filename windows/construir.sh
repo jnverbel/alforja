@@ -7,10 +7,10 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 C="${1:?Falta la carpeta de construcción}"
 mkdir -p "$C"; C="$(cd "$C" && pwd)"
 CARGO_TARGET_DIR="$(cygpath -m "$C/target")"; export CARGO_TARGET_DIR
-source "$RAIZ/mac/comun.sh"
+source "$RAIZ/app/construir-comun.sh"
 
 app() {
-  cd "$RAIZ/mac/app"
+  cd "$RAIZ/app"
   # crt-static: el ejecutable no depende de que el PC tenga la biblioteca de Visual C++.
   RUSTFLAGS="-C target-feature=+crt-static --remap-path-prefix=$(cygpath -w "$HOME")=/construccion" \
     npx -y @tauri-apps/cli@2.13.1 build --no-bundle

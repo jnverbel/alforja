@@ -15,7 +15,7 @@ El texto completo de cada licencia viene dentro de la app, en `Programa\licencia
 | Qdrant 1.16.3 | Apache 2.0 | [qdrant](https://github.com/qdrant/qdrant/tree/v1.16.3) |
 | PMTiles 1.30.2 | BSD de 3 cláusulas | [go-pmtiles](https://github.com/protomaps/go-pmtiles/tree/v1.30.2) |
 
-La portada de la biblioteca es la de Kiwix con un encabezado y un estilo propios, que están en `mac/biblioteca.html`.
+La portada de la biblioteca es la de Kiwix con un encabezado y un estilo propios, que están en `app/biblioteca.html`.
 
 ## Contenido
 

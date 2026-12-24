@@ -503,7 +503,7 @@ mod pruebas {
 
     #[test]
     fn la_version_es_la_del_proyecto() {
-        let raiz = concat!(env!("CARGO_MANIFEST_DIR"), "/../../package.json");
+        let raiz = concat!(env!("CARGO_MANIFEST_DIR"), "/../package.json");
         let paquete: serde_json::Value =
             serde_json::from_str(&fs::read_to_string(raiz).unwrap()).unwrap();
         assert_eq!(paquete["version"], VERSION);

@@ -12,10 +12,10 @@ if lsof "$DESTINO/Alforja Datos/.candado" > /dev/null 2>&1; then
 fi
 export CARGO_TARGET_DIR="$C/target"
 
-source "$RAIZ/mac/comun.sh"
+source "$RAIZ/app/construir-comun.sh"
 
 app() {
-  cd "$RAIZ/mac/app"
+  cd "$RAIZ/app"
   RUSTFLAGS="--remap-path-prefix=$HOME=/construccion" npx -y @tauri-apps/cli@2.13.1 build --bundles app --no-sign
 }
 

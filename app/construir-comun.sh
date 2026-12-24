@@ -44,7 +44,7 @@ portada() {
   # Ruta relativa: en Windows, Kiwix no entiende las que llevan `/` después de la unidad.
   (cd "$C" && exec "$O/kiwix/kiwix-serve" --library vacia.xml --address=127.0.0.1 --port=$PUERTO > portada.log 2>&1) & KIWIX=$!
   curl -fsS --retry 20 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PUERTO/" \
-    | awk -v pieza="$RAIZ/mac/biblioteca.html" '/<\/head>/ { while ((getline l < pieza) > 0) print l } { print }' \
+    | awk -v pieza="$RAIZ/app/biblioteca.html" '/<\/head>/ { while ((getline l < pieza) > 0) print l } { print }' \
     > "$O/kiwix/portada.html" || true
   kill $KIWIX || true; rm "$C/vacia.xml"
   grep -q 'class="cabecera"' "$O/kiwix/portada.html" || { cat "$C/portada.log" >&2; echo "Error: no se generó la portada de la biblioteca" >&2; exit 1; }

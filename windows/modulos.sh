@@ -6,7 +6,7 @@ set -euo pipefail
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 C="${1:?Falta la carpeta de construcción}"
 mkdir -p "$C"; C="$(cd "$C" && pwd)"
-source "$RAIZ/mac/comun.sh"
+source "$RAIZ/app/construir-comun.sh"
 grep '^libzim' "$RAIZ/windows/componentes.tsv" > "$C/libzim.tsv"
 bajar_lista "$C/libzim.tsv"
 

@@ -5,7 +5,7 @@ set -euo pipefail
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 C="${1:?Falta la carpeta de construcción}"
 mkdir -p "$C"; C="$(cd "$C" && pwd)"
-source "$RAIZ/mac/comun.sh"
+source "$RAIZ/app/construir-comun.sh"
 MSYS2="${MSYS2:-/c/msys64}"
 grep '^valkey' "$RAIZ/windows/componentes.tsv" > "$C/valkey.tsv"
 bajar_lista "$C/valkey.tsv"

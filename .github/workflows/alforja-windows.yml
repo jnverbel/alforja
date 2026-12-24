@@ -37,7 +37,7 @@ jobs:
           path: |
             ~/.cargo/registry
             C:/construccion/target
-          key: alforja-rust-${{ hashFiles('mac/app/Cargo.lock') }}
+          key: alforja-rust-${{ hashFiles('app/Cargo.lock') }}
       - name: Paquetes del panel y lector de libros
         id: modulos
         timeout-minutes: 20
@@ -45,7 +45,7 @@ jobs:
       - name: Pruebas de la app
         if: ${{ !cancelled() }}
         timeout-minutes: 25
-        working-directory: mac/app
+        working-directory: app
         run: CARGO_TARGET_DIR="$C/target" RUSTFLAGS="-C target-feature=+crt-static" cargo test
       # Si falla lo anterior, al menos se sabe si los programas incluidos quedan bien.
       - name: Programas incluidos
@@ -71,16 +71,20 @@ jobs:
           path: |
             ~/.cargo/registry
             C:/construccion/target
-          key: alforja-rust-${{ hashFiles('mac/app/Cargo.lock') }}
+          key: alforja-rust-${{ hashFiles('app/Cargo.lock') }}
+      # El mismo archivo que se reparte: las pruebas de abajo salen de extraerlo.
+      - name: Empaquetar
+        if: ${{ steps.construir.outcome == 'success' }}
+        run: |
+          cd "$C" && 7z a -tzip -mx=5 -bso0 -bsp0 "Alforja-Windows-$(cd "$GITHUB_WORKSPACE" && node -p "require('./package.json').version").zip" Alforja
+          ls -l Alforja-Windows-*.zip && sha256sum Alforja-Windows-*.zip
       - uses: actions/upload-artifact@v4
         if: ${{ steps.construir.outcome == 'success' }}
         with:
           name: Alforja-Windows
-          path: C:/construccion/Alforja
-          # Sin esto se pierde public/assets/.vite y el panel no abre.
-          include-hidden-files: true
+          path: C:/construccion/Alforja-Windows-*.zip
           retention-days: 7
-          compression-level: 6
+          compression-level: 0
       - name: Disco externo simulado
         if: ${{ steps.construir.outcome == 'success' }}
         id: disco
@@ -89,9 +93,8 @@ jobs:
           "create vdisk file=C:\externo.vhdx maximum=30000 type=expandable`nselect vdisk file=C:\externo.vhdx`nattach vdisk`ncreate partition primary`nformat fs=ntfs quick`nassign letter=R" | Out-File -Encoding ascii disco.txt
           diskpart /s disco.txt
           New-Item -ItemType Directory "R:\Disco Ñandú" | Out-Null
-          robocopy C:\construccion\Alforja "R:\Disco Ñandú\Alforja" /E /NFL /NDL /NJH /NP /MT:16
-          if ($LASTEXITCODE -ge 8) { exit 1 }
-          $global:LASTEXITCODE = 0
+          7z x (Get-Item C:\construccion\Alforja-Windows-*.zip) "-oR:\Disco Ñandú" -bso0 -bsp0
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           New-Item -ItemType Directory C:\pruebas | Out-Null
           Set-Location C:\pruebas
           npm init -y | Out-Null

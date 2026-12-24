@@ -466,24 +466,27 @@ mod pruebas {
 
     #[test]
     fn las_versiones_coinciden_con_el_catalogo_del_panel() {
-        let raiz = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+        let raiz = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
         let catalogo =
             fs::read_to_string(format!("{raiz}/admin/database/seeders/service_seeder.ts")).unwrap();
         let nativo =
             fs::read_to_string(format!("{raiz}/admin/app/utils/native_runtime.ts")).unwrap();
-        let componentes = fs::read_to_string(format!("{raiz}/mac/componentes.tsv")).unwrap();
+        let listas = ["mac", "windows"]
+            .map(|s| (s, fs::read_to_string(format!("{raiz}/{s}/componentes.tsv")).unwrap()));
         for p in PROGRAMAS {
             assert!(catalogo.contains(&format!("'{}'", p.imagen)), "{} no está", p.imagen);
             assert!(nativo.contains(&format!("'{}'", p.servicio)), "{} no está", p.servicio);
             assert!(nativo.contains(&format!("'{}'", p.puerto)), "{} no está", p.puerto);
             let version = p.imagen.rsplit(':').next().unwrap().trim_start_matches('v');
-            assert!(componentes.contains(version), "componentes.tsv no trae {}", p.imagen);
+            for (sistema, lista) in &listas {
+                assert!(lista.contains(version), "{sistema}/componentes.tsv no trae {}", p.imagen);
+            }
         }
     }
 
     #[test]
     fn el_contexto_de_la_ia_es_el_del_panel() {
-        let raiz = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+        let raiz = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
         let ts = fs::read_to_string(format!("{raiz}/admin/constants/ollama.ts")).unwrap();
         assert!(ts.contains("DEFAULT_OLLAMA_CONTEXT_LENGTH = 8192"));
     }

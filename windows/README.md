@@ -2,6 +2,8 @@
 
 La carpeta `Alforja` reúne el panel, la biblioteca, los mapas, el asistente de IA y sus bases de datos. No usa Docker, no se instala ni pide permisos de administrador, y funciona desde un disco externo. Es la misma app de la [versión para Mac](../mac/README.md), con el mismo código.
 
+**Ejecutable:** `Alforja.exe`, dentro de `Alforja-Windows-….zip`, en la [última versión](https://github.com/jnverbel/alforja/releases/latest).
+
 ## Usarla
 
 - Windows 10 u 11 de 64 bits, con procesador Intel o AMD.
@@ -37,7 +39,7 @@ La app queda en `C:\construccion\Alforja`. También se construye y se prueba en 
 ## Pruebas
 
 ```bash
-cd mac/app && cargo test
+cd app && cargo test
 node windows/probar.mjs 'R:\Alforja' capturas primera
 ```
 
@@ -45,7 +47,7 @@ node windows/probar.mjs 'R:\Alforja' capturas primera
 
 ## Qué cambia frente a Mac
 
-- **Lo propio del sistema** está en `mac/app/src/sistema/windows.rs`; el resto del código es común.
+- **Lo propio del sistema** está en `../app/src/sistema/windows.rs`; el resto del código es común.
 - **Carpeta de trabajo**: `C:\ProgramData\Alforja`, con uniones hacia la app y los datos. Es fija para que las rutas guardadas sirvan aunque el disco cambie de letra, y no lleva tildes porque algunos programas no abren rutas que las tengan. La pueden leer quien abrió la app y los administradores del PC, y se borra al cerrar.
 - **Motor**: el panel le habla por `\\.\pipe\alforja-motor`.
 - **Cierre**: a cada programa se le pide con Control+C, salvo a Valkey, que recibe la orden por su puerto. Si la app se cierra a la fuerza, Windows cierra todo lo que ella abrió.

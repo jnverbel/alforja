@@ -2,17 +2,22 @@
 
 # Alforja
 
-Alforja es una app para Mac que lleva Wikipedia, mapas y un asistente de inteligencia artificial en un disco, y funciona sin internet. Está en español e inglés, no usa Docker ni instala nada en el Mac, y se puede llevar entera en un disco externo.
+Alforja es una app para Mac y Windows que lleva Wikipedia, mapas y un asistente de inteligencia artificial en un disco, y funciona sin internet. Está en español e inglés, no usa Docker ni instala nada en el computador, y se puede llevar entera en un disco externo.
 
 ## Usarla
 
-Requiere un Mac con chip Apple y macOS 15 o posterior, y un disco en formato APFS.
+Hay una descarga por sistema, y las dos están en la [última versión](https://github.com/jnverbel/alforja/releases/latest):
 
-1. Descargar el archivo `Alforja-….zip` de la [última versión](https://github.com/jnverbel/alforja/releases/latest) y abrirlo.
-2. Mover `Alforja.app` al disco donde se va a usar.
+| Sistema | Descarga | Se abre con | Requiere | Guía |
+|---|---|---|---|---|
+| Mac | `Alforja-….zip` | `Alforja.app` | Chip Apple, macOS 15 o posterior y disco en formato APFS | [mac](mac/README.md) |
+| Windows | `Alforja-Windows-….zip` | `Alforja\Alforja.exe` | Windows 10 u 11 de 64 bits y disco en formato NTFS | [windows](windows/README.md) |
+
+1. Descargar el archivo del sistema que corresponda y extraerlo completo.
+2. Pasar `Alforja.app` (Mac) o la carpeta `Alforja` (Windows) al disco donde se va a usar.
 3. Abrirla desde ahí. Al lado crea la carpeta «Alforja Datos», con todo el contenido.
 
-La app está firmada y verificada por Apple. La [guía](mac/README.md) explica qué guarda, cómo hacer un respaldo y cuáles son sus límites.
+La app de Mac está firmada y verificada por Apple. La de Windows no lleva firma: la primera vez se abre con «Más información» y «Ejecutar de todas formas». Cada guía explica qué se guarda, cómo hacer un respaldo y cuáles son los límites.
 
 ## Stack
 
@@ -22,21 +27,16 @@ La app está firmada y verificada por Apple. La [guía](mac/README.md) explica q
 
 ## Construir
 
-Requiere Rust, Node 22, las herramientas de Xcode y unos 5 GB libres.
-
-```bash
-cd admin && npm ci && cd ..
-bash mac/construir.sh .salidas/construccion
-```
-
-La versión para Windows, todavía en pruebas, tiene su propia [guía](windows/README.md).
+Cada sistema se construye en su propio equipo: [en Mac](mac/README.md#construirla) con `mac/construir.sh` y [en Windows](windows/README.md#construirla) con `windows/construir.sh`.
 
 ## Pruebas
 
 ```bash
 cd admin && npm run test:unit
-cd mac/app && cargo test
+cd app && cargo test
 ```
+
+La prueba de uso completa para Windows se explica en su [guía](windows/README.md#pruebas).
 
 ## Navegadores
 
@@ -46,9 +46,10 @@ El panel se ve dentro de la app, con el motor de Safari de macOS 15 o, en Window
 
 | Carpeta | Contenido |
 |---|---|
-| `mac` | La app, común a los dos sistemas, y su construcción para Mac |
-| `windows` | Construcción y prueba para Windows |
-| `admin` | El panel |
+| `mac` | Guía, construcción, firma y licencias de la app para Mac |
+| `windows` | Guía, construcción, prueba y licencias de la app para Windows |
+| `app` | Código de la app, común a los dos sistemas |
+| `admin` | El panel, común a los dos sistemas |
 | `collections` | Catálogos de contenido para descargar |
 | `install` | Instalación en Linux del proyecto original y archivos de muestra que usa la app |
 | `docs/original` | Documentos del proyecto original |

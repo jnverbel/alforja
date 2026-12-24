@@ -2,6 +2,8 @@
 
 `Alforja.app` reúne el panel, la biblioteca, los mapas, el asistente de IA y sus bases de datos en una sola app para Macs con chip Apple. No usa Docker ni instala nada en el Mac, y funciona desde un disco externo.
 
+**Ejecutable:** `Alforja.app`, dentro de `Alforja-….zip`, en la [última versión](https://github.com/jnverbel/alforja/releases/latest).
+
 ## Usarla
 
 - El disco debe tener formato **APFS** (se cambia con Utilidad de Discos, que lo borra). Un SSD se nota mucho frente a un disco mecánico.
@@ -50,7 +52,7 @@ El último paso guarda la aprobación dentro de la app, para que abra también s
 ## Pruebas
 
 ```bash
-cd mac/app && cargo test
+cd app && cargo test
 ```
 
 Para usarla sin ventana, desde el navegador o en una prueba:
@@ -63,8 +65,8 @@ Alforja.app/Contents/MacOS/Alforja --sin-ventana
 
 ## Cómo funciona
 
-- **`app/`**: la app, en Rust con Tauri, común con [Windows](../windows/README.md). Lo propio de cada sistema está en `app/src/sistema`. Enciende cada programa en orden, lo reinicia si se cae y lo apaga al salir. Un proceso guardián apaga todo si la app se cierra a la fuerza.
-- **Motor** (`app/src/motor.rs` y `api.rs`): responde al panel como si fuera Docker, pero enciende los programas incluidos. Por eso el panel casi no cambia frente al original.
+- **App** (`../app`): la app, en Rust con Tauri, común con [Windows](../windows/README.md). Lo propio de cada sistema está en `../app/src/sistema`. Enciende cada programa en orden, lo reinicia si se cae y lo apaga al salir. Un proceso guardián apaga todo si la app se cierra a la fuerza.
+- **Motor** (`../app/src/motor.rs` y `api.rs`): responde al panel como si fuera Docker, pero enciende los programas incluidos. Por eso el panel casi no cambia frente al original.
 - **Panel** (`../admin`): el mismo del proyecto. Lo propio de la app está en `admin/app/utils/native_runtime.ts` y solo se activa con `NOMAD_NATIVE=1`.
 - **`componentes.tsv`**: programas incluidos, con versión y huella. Al cambiar una versión se cambia también en `motor.rs` y en `service_seeder.ts`; una prueba avisa si no coinciden.
 - **Puertos**: 48080 (panel), 48090 (biblioteca), 48306, 48333, 48334, 48379 y 48434. Solo aceptan conexiones del mismo Mac.
