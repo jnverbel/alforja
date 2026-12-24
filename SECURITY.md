@@ -94,6 +94,5 @@ believe a credential has been committed, report it privately using the process
 above rather than opening an issue, so it can be rotated before it is
 advertised.
 
-Note that the installer generates every database password and application key
-locally at install time. The placeholder values in
-`install/management_compose.yaml` are not real credentials.
+Note that the app generates every database password and application key locally
+the first time it opens. No real credential belongs in this repository.

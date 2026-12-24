@@ -51,7 +51,7 @@ El panel se ve dentro de la app, con el motor de Safari de macOS 15 o, en Window
 | `app` | Código de la app, común a los dos sistemas |
 | `admin` | El panel, común a los dos sistemas |
 | `collections` | Catálogos de contenido para descargar |
-| `install` | Instalación en Linux del proyecto original y archivos de muestra que usa la app |
+| `install` | Libro de muestra y biblioteca vacía que se incluyen en la app |
 | `docs/original` | Documentos del proyecto original |
 
 ## Origen y licencia

@@ -1,7 +1,7 @@
 {
   "name": "project-nomad",
   "version": "1.35.3",
-  "description": "Alforja: Wikipedia, mapas e IA sin internet, en una app para Mac.",
+  "description": "Alforja: Wikipedia, mapas e IA sin internet, en una app para Mac y Windows que funciona desde un disco externo.",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"

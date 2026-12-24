@@ -1,8 +1,5 @@
 # Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
-# Shell scripts must keep LF endings. These are copied into Linux container
-# images, where a CRLF after the shebang makes the interpreter unresolvable and
-# the container exits immediately. Checkouts on Windows would otherwise convert
-# them, which only shows up when building an image locally rather than in CI.
+# Los guiones necesitan finales de línea LF, también al descargarlos en Windows.
 *.sh text eol=lf
 # Los leen esos mismos guiones, también en Windows.
 *.tsv text eol=lf

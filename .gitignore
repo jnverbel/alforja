@@ -20,8 +20,8 @@ node_modules/
 .env.*
 !.env.example
 
-# Credentials and keys. Never commit these — the installer generates every
-# password and app key locally at install time, so nothing real belongs in the
+# Credentials and keys. Never commit these — the app generates every
+# password and app key locally when it first opens, so nothing real belongs in the
 # repo. See SECURITY.md.
 *.pem
 *.key
@@ -35,8 +35,7 @@ id_ed25519
 .htpasswd
 
 # Local copies of the deployed compose file, which contain the real generated
-# DB passwords and APP_KEY. The tracked install/management_compose.yaml template
-# is the only compose file that belongs in git.
+# DB passwords and APP_KEY.
 compose.yml
 compose.yaml
 docker-compose.yml
@@ -74,7 +73,7 @@ admin/public/assets
 # Admin specific development files
 admin/storage
 
-# Python bytecode (install/nomad-translate helper scripts)
+# Python bytecode
 __pycache__/
 *.pyc
 
