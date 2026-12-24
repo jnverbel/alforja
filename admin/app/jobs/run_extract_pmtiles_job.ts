@@ -1,9 +1,10 @@
 // Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
+import { replaceFile } from '../utils/windows_files.js'
 import { PMTILES_BINARY } from '../utils/native_runtime.js'
 import { Job, UnrecoverableError } from 'bullmq'
 import { spawn, ChildProcess } from 'child_process'
 import { createHash } from 'crypto'
-import { readdir, rename, stat } from 'fs/promises'
+import { readdir, stat } from 'fs/promises'
 import { basename, dirname, join } from 'path'
 import { QueueService } from '#services/queue_service'
 import logger from '@adonisjs/core/services/logger'
@@ -158,7 +159,7 @@ export class RunExtractPmtilesJob {
       }
 
       // Only a finished extract replaces the served file (a re-extract can share its name)
-      await rename(stagingPath, outputFilepath)
+      await replaceFile(stagingPath, outputFilepath)
 
       // Final progress bump — tick caps at 99 so the UI doesn't flicker to 100 mid-extract
       const finalStat = await stat(outputFilepath)

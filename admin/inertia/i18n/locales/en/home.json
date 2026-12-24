@@ -65,7 +65,7 @@
     "space": "Needs {{needed}} free. The disk has {{free}}.",
     "noSpace": "Not enough space: needs {{needed}} free and the disk has {{free}}.",
     "offline": "Connect to the internet to download.",
-    "keepOpen": "This can take several hours. Keep the Mac awake and Alforja open; if you close it, it continues when you open it again.",
+    "keepOpen": "This can take several hours. Keep the computer awake and Alforja open; if you close it, it continues when you open it again.",
     "error": "The download could not start. Try again.",
     "cancelConfirm": "Cancel the download? You will have to download anything unfinished again.",
     "offlineReady": "Everything is downloaded. Connect to the internet to check for new versions."

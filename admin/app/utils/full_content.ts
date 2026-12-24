@@ -1,8 +1,14 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import type { FullContentItem, FullContentState } from '../../types/full_content.js'
 import { DOWNLOAD_FREE_SPACE_HEADROOM_BYTES } from './download_integrity.js'
 
-/** Los discos externos se montan en `/Volumes`; el del Mac es `/`. */
-export function isExternalPath(realPath: string): boolean {
+/**
+ * En macOS los discos externos se montan en `/Volumes`. En Windows es externo todo el que no
+ * tenga el sistema, que suele ser `C:`.
+ */
+export function isExternalPath(realPath: string, systemDrive = process.env.SystemDrive): boolean {
+  const drive = realPath.match(/^[a-z]:/i)?.[0]
+  if (drive) return drive.toUpperCase() !== (systemDrive ?? 'C:').toUpperCase()
   return realPath.startsWith('/Volumes/')
 }
 

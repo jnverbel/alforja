@@ -4,12 +4,22 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use tauri::menu::{AboutMetadata, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+#[cfg(unix)]
+use tauri::menu::AboutMetadata;
+use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 use crate::arranque::{Nomad, direccion};
 use crate::rutas::Rutas;
+use crate::sistema;
+
+/// Pantalla de inicio, que va dentro de la app. Windows no admite direcciones `tauri://`.
+const PORTADA: &str = if cfg!(windows) {
+    "http://tauri.localhost/index.html"
+} else {
+    "tauri://localhost/index.html"
+};
 
 #[derive(Default)]
 struct Sesion {
@@ -46,13 +56,18 @@ pub fn abrir() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("no se pudo abrir la app")
+        .unwrap_or_else(|e| {
+            // En Windows suele faltar WebView2, que Windows 11 ya trae.
+            let ayuda = if cfg!(windows) { "\nInstala «Microsoft Edge WebView2» y vuelve a intentar." } else { "" };
+            sistema::avisar_sin_ventana(&format!("No se pudo abrir la ventana: {e}{ayuda}"));
+            std::process::exit(1)
+        })
         .run(|app, evento| match evento {
             RunEvent::ExitRequested { api, code: None, .. } => {
                 api.prevent_exit();
                 cerrar(app);
             }
-            // Apagado del Mac o «Salir» desde el Dock: macOS no espera a la otra vía.
+            // Apagado del equipo o «Salir» desde el Dock: el sistema no espera a la otra vía.
             RunEvent::Exit => tauri::async_runtime::block_on(async {
                 if let Some(mut n) = app.state::<Sesion>().nomad.lock().await.take() {
                     n.apagar().await;
@@ -109,7 +124,7 @@ fn navegar(app: &AppHandle, url: &Url) -> bool {
             }
             false
         }
-        _ if es_local(url) => true,
+        _ if es_local(url) || url.host_str() == Some("tauri.localhost") => true,
         _ => {
             abrir_fuera(url.as_str());
             false
@@ -177,7 +192,7 @@ fn cerrar(app: &AppHandle) {
         *app.state::<Sesion>().guion.lock().unwrap() =
             "window.avisar?.(\"Guardando y cerrando\")".into();
         if let (Some(v), Ok(url)) =
-            (app.get_webview_window("principal"), "tauri://localhost/index.html".parse())
+            (app.get_webview_window("principal"), PORTADA.parse())
         {
             let _ = v.navigate(url);
         }
@@ -190,13 +205,13 @@ fn cerrar(app: &AppHandle) {
 
 fn abrir_fuera(direccion: &str) {
     if direccion.starts_with("http://") || direccion.starts_with("https://") {
-        let _ = std::process::Command::new("/usr/bin/open").arg(direccion).spawn();
+        sistema::abrir(direccion.as_ref());
     }
 }
 
 fn mostrar_datos() {
     if let Ok(r) = Rutas::descubrir() {
-        let _ = std::process::Command::new("/usr/bin/open").arg(r.datos).spawn();
+        sistema::abrir(r.datos.as_ref());
     }
 }
 
@@ -207,6 +222,7 @@ fn en_la_ventana_activa(app: &AppHandle, guion: &str) {
     }
 }
 
+#[cfg(unix)]
 fn crear_menu(app: &AppHandle) -> tauri::Result<()> {
     let opcion = |id: &str, texto: &str, atajo: &str| {
         let o = MenuItemBuilder::with_id(id, texto);
@@ -245,5 +261,28 @@ fn crear_menu(app: &AppHandle) -> tauri::Result<()> {
         .build()?;
     let menu = MenuBuilder::new(app).items(&[&nomad, &edicion, &visualizacion, &ventana]).build()?;
     app.set_menu(menu)?;
+    Ok(())
+}
+
+/// En Windows el menú va dentro de la ventana, así que lleva solo lo propio: copiar, pegar y
+/// minimizar ya funcionan con el teclado y los botones de siempre.
+#[cfg(windows)]
+fn crear_menu(app: &AppHandle) -> tauri::Result<()> {
+    let opcion = |id: &str, texto: &str, atajo: &str| {
+        let o = MenuItemBuilder::with_id(id, texto);
+        if atajo.is_empty() { o.build(app) } else { o.accelerator(atajo).build(app) }
+    };
+    let alforja = SubmenuBuilder::new(app, "Alforja")
+        .item(&opcion("navegador", "Abrir en el navegador", "")?)
+        .item(&opcion("datos", "Mostrar la carpeta de datos", "")?)
+        .separator()
+        .item(&opcion("salir", "Salir de Alforja", "Ctrl+Q")?)
+        .build()?;
+    let ver = SubmenuBuilder::new(app, "Ver")
+        .item(&opcion("atras", "Atrás", "Alt+Left")?)
+        .item(&opcion("adelante", "Adelante", "Alt+Right")?)
+        .item(&opcion("recargar", "Recargar", "Ctrl+R")?)
+        .build()?;
+    app.set_menu(MenuBuilder::new(app).items(&[&alforja, &ver]).build()?)?;
     Ok(())
 }

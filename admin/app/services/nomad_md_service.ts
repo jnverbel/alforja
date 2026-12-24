@@ -1,5 +1,6 @@
 // Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
-import { rename, writeFile } from 'node:fs/promises'
+import { replaceFile } from '../utils/windows_files.js'
+import { writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { ensureDirectoryExists, getFile } from '../utils/fs.js'
@@ -41,7 +42,7 @@ export class NomadMdService {
     await ensureDirectoryExists(dirname(filePath))
     const tmpPath = `${filePath}.tmp.${randomUUID()}`
     await writeFile(tmpPath, content, 'utf-8')
-    await rename(tmpPath, filePath)
+    await replaceFile(tmpPath, filePath)
   }
 
   /**

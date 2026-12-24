@@ -1,0 +1,109 @@
+name: Alforja para Windows
+
+# Se corre a mano. No publica nada: deja la carpeta lista como resultado de la corrida.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/app-windows]
+
+concurrency:
+  group: alforja-windows-${{ github.ref }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  construir:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      C: C:/construccion
+    steps:
+      - run: git config --global core.autocrlf false && git config --global core.longpaths true && df -h
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+      - uses: actions/cache@v4
+        with:
+          path: C:/construccion/descargas
+          key: alforja-windows-${{ hashFiles('windows/componentes.tsv') }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            C:/construccion/target
+          key: alforja-rust-${{ hashFiles('mac/app/Cargo.lock') }}
+      - name: Paquetes del panel y lector de libros
+        id: modulos
+        timeout-minutes: 20
+        run: bash windows/modulos.sh "$C"
+      - name: Pruebas de la app
+        if: ${{ !cancelled() }}
+        timeout-minutes: 25
+        working-directory: mac/app
+        run: CARGO_TARGET_DIR="$C/target" RUSTFLAGS="-C target-feature=+crt-static" cargo test
+      # Si falla lo anterior, al menos se sabe si los programas incluidos quedan bien.
+      - name: Programas incluidos
+        if: ${{ !cancelled() && steps.modulos.outcome == 'failure' }}
+        timeout-minutes: 40
+        run: bash windows/componentes.sh "$C"
+      - name: Construir
+        if: ${{ !cancelled() && steps.modulos.outcome == 'success' }}
+        id: construir
+        timeout-minutes: 40
+        run: bash windows/construir.sh "$C" && df -h
+      - name: Disco externo simulado
+        if: ${{ steps.construir.outcome == 'success' }}
+        id: disco
+        shell: pwsh
+        run: |
+          "create vdisk file=C:\externo.vhdx maximum=30000 type=expandable`nselect vdisk file=C:\externo.vhdx`nattach vdisk`ncreate partition primary`nformat fs=ntfs quick`nassign letter=R" | Out-File -Encoding ascii disco.txt
+          diskpart /s disco.txt
+          New-Item -ItemType Directory "R:\Disco Ñandú" | Out-Null
+          robocopy C:\construccion\Alforja "R:\Disco Ñandú\Alforja" /E /NFL /NDL /NJH /MT:16
+          if ($LASTEXITCODE -ge 8) { exit 1 }
+          $global:LASTEXITCODE = 0
+          New-Item -ItemType Directory C:\pruebas | Out-Null
+          Set-Location C:\pruebas
+          npm init -y | Out-Null
+          npm install --no-audit --no-fund playwright@1
+          npx playwright install chromium
+      - name: Primera vez
+        if: ${{ steps.disco.outcome == 'success' }}
+        timeout-minutes: 25
+        working-directory: C:/pruebas
+        run: node "$GITHUB_WORKSPACE/windows/probar.mjs" 'R:\Disco Ñandú\Alforja' C:/pruebas/capturas primera
+      - name: Con otra letra de disco
+        if: ${{ !cancelled() && steps.disco.outcome == 'success' }}
+        timeout-minutes: 15
+        shell: pwsh
+        run: |
+          Set-Partition -DriveLetter R -NewDriveLetter S
+          Set-Location C:\pruebas
+          node "$env:GITHUB_WORKSPACE\windows\probar.mjs" 'S:\Disco Ñandú\Alforja' C:/pruebas/capturas segunda
+      - name: Reunir registros
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p /c/pruebas/registros
+          cp "$C"/*.log /c/pruebas/registros/ || true
+          cp -R /[rs]/Disco*/Alforja/Alforja\ Datos/registros /c/pruebas/registros/app || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: capturas-y-registros
+          path: |
+            C:/pruebas/capturas
+            C:/pruebas/registros
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.construir.outcome == 'success' }}
+        with:
+          name: Alforja-Windows
+          path: C:/construccion/Alforja
+          retention-days: 7
+          compression-level: 6

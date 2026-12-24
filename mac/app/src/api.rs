@@ -1,8 +1,7 @@
-//! La parte del API de Docker que usa el panel, sobre un socket local.
+//! La parte del API de Docker que usa el panel, sobre un canal local.
 //! Referencia: https://docs.docker.com/reference/api/engine/
 
 use std::collections::HashMap;
-use std::process::Command;
 use std::time::{Duration, SystemTime};
 
 use axum::Json;
@@ -12,10 +11,10 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use serde_json::{Value, json};
-use tokio::net::UnixListener;
 
 use crate::motor::{Contenedor, Falla, Motor, PROGRAMAS, programa_de};
 use crate::proceso::Estado;
+use crate::sistema;
 
 type Parametros = Query<HashMap<String, String>>;
 
@@ -32,7 +31,7 @@ impl IntoResponse for Falla {
 }
 
 pub fn servir(motor: Motor) -> std::io::Result<()> {
-    let oyente = UnixListener::bind(motor.rutas.socket_motor())?;
+    let oyente = sistema::escuchar(&motor.rutas)?;
     let rutas = axum::Router::new()
         .route("/_ping", get(|| async { "OK" }))
         .route("/info", get(info))
@@ -52,7 +51,7 @@ pub fn servir(motor: Motor) -> std::io::Result<()> {
         .route("/images/create", post(traer))
         .route("/volumes", get(|| async { Json(json!({ "Volumes": [], "Warnings": [] })) }))
         .fallback(|| async {
-            let m = "Esta función necesita Docker y no está en la versión para Mac";
+            let m = format!("Esta función necesita Docker y no está en la versión para {}", sistema::EQUIPO);
             (StatusCode::NOT_FOUND, Json(json!({ "message": m })))
         })
         .with_state(motor);
@@ -60,32 +59,22 @@ pub fn servir(motor: Motor) -> std::io::Result<()> {
     Ok(())
 }
 
-fn sistema(programa: &str, args: &[&str]) -> String {
-    Command::new(programa)
-        .args(args)
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        .unwrap_or_default()
-}
-
 async fn info(State(m): State<Motor>) -> Json<Value> {
     let lista = m.listar().await;
-    let dato = |clave| sistema("/usr/sbin/sysctl", &["-n", clave]);
-    Json(json!({
-        "Name": sistema("/usr/sbin/scutil", &["--get", "ComputerName"]),
-        "OperatingSystem": format!("macOS {}", sistema("/usr/bin/sw_vers", &["-productVersion"])),
-        "OSType": "darwin",
-        "KernelVersion": dato("kern.osrelease"),
-        "Architecture": "aarch64",
-        "NCPU": dato("hw.ncpu").parse::<u64>().unwrap_or(1),
-        "MemTotal": dato("hw.memsize").parse::<u64>().unwrap_or(0),
+    let mut datos = json!({
+        "NCPU": std::thread::available_parallelism().map_or(1, |n| n.get()),
+        "MemTotal": sistema::memoria_total(),
         "Runtimes": {},
         "LoggingDriver": "json-file",
         "ServerVersion": "Alforja",
         "DockerRootDir": m.rutas.datos,
         "Containers": lista.len(),
         "ContainersRunning": lista.iter().filter(|(_, e)| e.pid.is_some()).count(),
-    }))
+    });
+    if let (Value::Object(d), Value::Object(equipo)) = (&mut datos, sistema::equipo()) {
+        d.extend(equipo);
+    }
+    Json(datos)
 }
 
 fn nombre_de_estado(c: &Contenedor, e: &Estado) -> &'static str {
@@ -251,34 +240,17 @@ async fn registro(
     Ok(tramas(&String::from_utf8_lossy(&crudo), lineas).into())
 }
 
-/// Memoria (bytes) y tiempo de procesador (nanosegundos) del grupo completo de un programa.
-fn medir(ps: &str, grupo: u32) -> (u64, u64) {
-    ps.lines()
-        .filter_map(|l| {
-            let mut campos = l.split_whitespace();
-            (campos.next()?.parse::<u32>().ok()? == grupo).then_some(())?;
-            let memoria = campos.next()?.parse::<u64>().ok()? * 1024;
-            // [horas:]minutos:segundos.centésimas
-            let segundos = campos
-                .next()?
-                .split(':')
-                .try_fold(0.0, |total, parte| Some(total * 60.0 + parte.parse::<f64>().ok()?))?;
-            Some((memoria, (segundos * 1e9) as u64))
-        })
-        .fold((0, 0), |(a, b), (c, d)| (a + c, b + d))
-}
-
 async fn consumo(State(m): State<Motor>, Path(id): Path<String>) -> Result<Json<Value>, Falla> {
     let (_, e) = m.ver(&id).await?;
     let grupo = e.pid.ok_or(Falla::Conflicto("La aplicación está apagada".into()))?;
-    let tomar = || medir(&sistema("/bin/ps", &["-axo", "pgid=,rss=,time="]), grupo);
+    let tomar = || sistema::consumo(grupo);
     let nucleos = std::thread::available_parallelism().map_or(1, |n| n.get() as u64);
     let inicio = std::time::Instant::now();
     let (_, antes) = tomar();
     tokio::time::sleep(Duration::from_millis(500)).await;
     let (memoria, despues) = tomar();
     let sistema_total = inicio.elapsed().as_nanos() as u64 * nucleos;
-    let limite = sistema("/usr/sbin/sysctl", &["-n", "hw.memsize"]).parse::<u64>().unwrap_or(0);
+    let limite = sistema::memoria_total();
     Ok(Json(json!({
         "precpu_stats": { "cpu_usage": { "total_usage": antes }, "system_cpu_usage": 0 },
         "cpu_stats": {
@@ -304,7 +276,7 @@ async fn traer(Query(q): Parametros) -> Result<String, Falla> {
     };
     match programa_de(&imagen) {
         Some(_) => Ok(json!({ "status": "Incluida en Alforja" }).to_string() + "\n"),
-        None => Err(Falla::NoExiste(format!("{imagen} no está disponible en la versión para Mac"))),
+        None => Err(Falla::NoExiste(format!("{imagen} no está disponible en la versión para {}", sistema::EQUIPO))),
     }
 }
 
@@ -328,11 +300,5 @@ mod pruebas {
         assert_eq!(fecha(None), "1970-01-01T00:00:00Z");
         let bisiesto = SystemTime::UNIX_EPOCH + Duration::from_secs(1_709_164_800);
         assert_eq!(fecha(Some(bisiesto)), "2024-02-29T00:00:00Z");
-    }
-
-    #[test]
-    fn medir_suma_solo_el_grupo() {
-        let ps = "  42  1000   0:01.50\n  7  99  9:00.00\n  42  24  1:00:00.00\n basura\n";
-        assert_eq!(medir(ps, 42), (1024 * 1024, 3_601_500_000_000));
     }
 }

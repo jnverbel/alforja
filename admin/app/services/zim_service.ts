@@ -1,4 +1,5 @@
 // Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
+import { deleteZimFile } from '../utils/windows_files.js'
 import { readFile } from 'node:fs/promises'
 import { IS_NATIVE } from '../utils/native_runtime.js'
 import {
@@ -21,7 +22,6 @@ import logger from '@adonisjs/core/services/logger'
 import { DockerService } from './docker_service.js'
 import { inject } from '@adonisjs/core'
 import {
-  deleteFileIfExists,
   ensureDirectoryExists,
   getFileStatsIfExists,
   listDirectoryContents,
@@ -586,7 +586,7 @@ export class ZimService {
         })
         if (decision.delete && decision.path) {
           try {
-            await deleteFileIfExists(decision.path)
+            await deleteZimFile(decision.path)
             removedSupersededZim = true
             logger.info(
               `[ZimService] Removed superseded ${parsed.resource_id} file: ${decision.path}`
@@ -785,7 +785,7 @@ export class ZimService {
       throw new Error('not_found')
     }
 
-    await deleteFileIfExists(fullPath)
+    await deleteZimFile(fullPath)
 
     // Purge this file's Qdrant points and KbIngestState row directly so a
     // deleted ZIM stops surfacing as a stale search citation immediately,

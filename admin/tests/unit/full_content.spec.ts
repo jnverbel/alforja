@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import * as assert from 'node:assert/strict'
 import { test } from 'node:test'
 
@@ -24,6 +25,8 @@ test('solo un volumen montado aparte cuenta como disco externo', () => {
   assert.equal(isExternalPath('/Volumes/Disco Ñandú/NOMAD Datos/storage'), true)
   assert.equal(isExternalPath('/Users/ana/NOMAD Datos/storage'), false)
   assert.equal(isExternalPath('/VolumesFalsos/x'), false)
+  assert.equal(isExternalPath('E:\\Alforja\\Alforja Datos\\storage', 'C:'), true)
+  assert.equal(isExternalPath('c:\\Alforja\\Alforja Datos\\storage', 'C:'), false)
 })
 
 test('el estado distingue lo instalado, lo que falta y lo que va en camino', () => {

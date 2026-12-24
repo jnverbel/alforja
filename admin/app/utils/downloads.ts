@@ -1,3 +1,5 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
+import { replaceFile } from './windows_files.js'
 import {
   DoResumableDownloadParams,
   DoResumableDownloadWithRetryParams,
@@ -6,7 +8,6 @@ import axios from 'axios'
 import { Transform } from 'stream'
 import { deleteFileIfExists, ensureDirectoryExists, getFileStatsIfExists } from './fs.js'
 import { createWriteStream } from 'fs'
-import { rename } from 'fs/promises'
 import path from 'path'
 import logger from '@adonisjs/core/services/logger'
 import {
@@ -148,7 +149,7 @@ export async function doResumableDownload({
 
   // If .tmp file is already at correct size (complete but never renamed), just rename it
   if (startByte === totalBytes && totalBytes > 0 && !forceNew) {
-    await rename(tempPath, filepath)
+    await replaceFile(tempPath, filepath)
     if (onComplete) {
       await onComplete(url, filepath)
     }
@@ -318,7 +319,7 @@ export async function doResumableDownload({
       }
       try {
         // Atomically move the completed .tmp file to the final path
-        await rename(tempPath, filepath)
+        await replaceFile(tempPath, filepath)
       } catch (renameError) {
         // A parallel job may have completed the same file first — treat as success
         // if the destination already exists at the expected size.

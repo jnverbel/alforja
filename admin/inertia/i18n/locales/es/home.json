@@ -65,7 +65,7 @@
     "space": "Necesita {{needed}} libres. El disco tiene {{free}}.",
     "noSpace": "No hay espacio: necesita {{needed}} libres y el disco tiene {{free}}.",
     "offline": "Conéctate a internet para descargar.",
-    "keepOpen": "Puede tardar varias horas. Deja el Mac encendido y Alforja abierta; si la cierras, continúa cuando la vuelvas a abrir.",
+    "keepOpen": "Puede tardar varias horas. Deja el computador encendido y Alforja abierta; si la cierras, continúa cuando la vuelvas a abrir.",
     "error": "No se pudo iniciar la descarga. Inténtalo de nuevo.",
     "cancelConfirm": "¿Cancelar la descarga? Tendrás que volver a bajar lo que no haya terminado.",
     "offlineReady": "Todo está descargado. Conéctate a internet para buscar versiones nuevas."

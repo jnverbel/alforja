@@ -22,6 +22,8 @@ name = "alforja"
 version = "1.35.3"
 dependencies = [
  "axum",
+ "getrandom 0.3.4",
+ "junction",
  "libc",
  "serde",
  "serde_json",
@@ -29,6 +31,7 @@ dependencies = [
  "tauri-build",
  "tempfile",
  "tokio",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1568,6 +1571,16 @@ checksum = "72c22d99362c7aac7d77efab6b49c2181674b165d7e6e7c755b3432ded64bf51"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "junction"
+version = "1.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8cfc352a66ba903c23239ef51e809508b6fc2b0f90e3476ac7a9ff47e863ae95"
+dependencies = [
+ "scopeguard",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

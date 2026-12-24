@@ -2,8 +2,9 @@
 //! app se cierra a la fuerza.
 
 use std::fs::{self, File};
-use std::io::{BufRead, Write};
-use std::os::unix::process::CommandExt;
+#[cfg(unix)]
+use std::io::BufRead;
+use std::io::Write;
 use std::path::PathBuf;
 use std::process::{ChildStdin, Stdio};
 use std::sync::{Arc, Mutex};
@@ -12,6 +13,8 @@ use std::time::{Duration, Instant, SystemTime};
 use tokio::process::{Child, Command};
 use tokio::sync::{oneshot, watch};
 use tokio::task::JoinHandle;
+
+use crate::sistema;
 
 #[derive(Clone, Debug)]
 pub struct Receta {
@@ -32,9 +35,8 @@ impl Receta {
             .env_clear()
             .envs(self.entorno.iter().map(|(k, v)| (k, v)))
             .current_dir(&self.carpeta)
-            .stdin(Stdio::null())
-            // Grupo propio: al apagar se alcanza también a los hijos (Ollama abre uno por modelo).
-            .process_group(0);
+            .stdin(Stdio::null());
+        sistema::separar(&mut c);
         Command::from(c)
     }
 
@@ -43,8 +45,15 @@ impl Receta {
         let _ = fs::rename(&self.registro, self.registro.with_extension("anterior.log"));
         let salida = File::create(&self.registro)?;
         let errores = salida.try_clone()?;
-        self.comando().stdout(salida).stderr(errores).spawn()
+        abrir(self.comando().stdout(salida).stderr(errores))
     }
+}
+
+/// Enciende un programa y lo deja bajo control, con sus hijos.
+pub fn abrir(comando: &mut Command) -> std::io::Result<Child> {
+    let hijo = comando.spawn()?;
+    sistema::adoptar(hijo.id().unwrap_or_default());
+    Ok(hijo)
 }
 
 #[derive(Clone, Debug, Default)]
@@ -110,7 +119,7 @@ async fn mantener(
                     _ = senal.changed() => apagar(&mut hijo, pid, receta.gracia).await,
                 };
                 // Si el principal murió solo, sus hijos no deben quedar sueltos.
-                senal_al_grupo(pid, libc::SIGKILL);
+                sistema::forzar_cierre(pid);
                 guardia.olvidar(pid);
                 let mut e = estado.lock().unwrap();
                 e.pid = None;
@@ -144,69 +153,69 @@ async fn apagar(
     pid: u32,
     gracia: Duration,
 ) -> std::io::Result<std::process::ExitStatus> {
-    senal_al_grupo(pid, libc::SIGTERM);
+    sistema::pedir_cierre(pid);
     match tokio::time::timeout(gracia, hijo.wait()).await {
         Ok(s) => s,
         Err(_) => {
-            senal_al_grupo(pid, libc::SIGKILL);
+            sistema::forzar_cierre(pid);
             hijo.wait().await
         }
     }
 }
 
-fn senal_al_grupo(pid: u32, senal: i32) -> bool {
-    // Con 0 o 1 la señal alcanzaría a la propia app o a todo el sistema.
-    if pid <= 1 {
-        return false;
-    }
-    // SAFETY: killpg solo recibe números; el grupo lo creamos nosotros con process_group(0).
-    unsafe { libc::killpg(pid as i32, senal) == 0 }
-}
-
 /// Proceso aparte que recuerda qué está encendido. Si la app desaparece sin despedirse, se
-/// cierra la tubería que los une y el guardia apaga lo que haya quedado.
+/// cierra la tubería que los une y el guardia apaga lo que haya quedado. En Windows no hace
+/// falta: de eso se encarga el sistema (ver `sistema/windows.rs`).
 #[derive(Clone)]
-pub struct Guardia(Arc<Mutex<ChildStdin>>);
+pub struct Guardia(Option<Arc<Mutex<ChildStdin>>>);
 
 impl Guardia {
     pub fn iniciar() -> std::io::Result<Self> {
-        let mut hijo = std::process::Command::new(std::env::current_exe()?)
-            .arg("--guardia")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::null())
-            .process_group(0)
-            .spawn()?;
+        if cfg!(windows) {
+            return Ok(Self(None));
+        }
+        let mut c = std::process::Command::new(std::env::current_exe()?);
+        c.arg("--guardia").stdin(Stdio::piped()).stdout(Stdio::null());
+        sistema::separar(&mut c);
+        let mut hijo = c.spawn()?;
         let entrada = hijo.stdin.take().expect("la entrada se pidió como tubería");
-        Ok(Self(Arc::new(Mutex::new(entrada))))
+        Ok(Self(Some(Arc::new(Mutex::new(entrada)))))
     }
     pub fn anotar(&self, pid: u32, gracia: Duration) {
-        let _ = writeln!(self.0.lock().unwrap(), "+{pid} {}", gracia.as_secs());
+        self.decir(&format!("+{pid} {}", gracia.as_secs()));
     }
     pub fn olvidar(&self, pid: u32) {
-        let _ = writeln!(self.0.lock().unwrap(), "-{pid}");
+        self.decir(&format!("-{pid}"));
+        sistema::soltar(pid);
+    }
+    fn decir(&self, linea: &str) {
+        if let Some(g) = &self.0 {
+            let _ = writeln!(g.lock().unwrap(), "{linea}");
+        }
     }
 }
 
 /// Cuerpo del proceso `--guardia`.
+#[cfg(unix)]
 pub fn hacer_guardia() {
     let mut pendientes = leer_pendientes(std::io::stdin().lock());
     let inicio = Instant::now();
     for (pid, _) in &pendientes {
-        senal_al_grupo(*pid, libc::SIGTERM);
+        sistema::pedir_cierre(*pid);
     }
     while !pendientes.is_empty() {
         std::thread::sleep(Duration::from_millis(100));
         pendientes.retain(|(pid, gracia)| {
             if inicio.elapsed() >= *gracia {
-                senal_al_grupo(*pid, libc::SIGKILL);
+                sistema::forzar_cierre(*pid);
                 return false;
             }
-            // La señal 0 no hace nada: solo pregunta si el grupo sigue vivo.
-            senal_al_grupo(*pid, 0)
+            sistema::vive(*pid)
         });
     }
 }
 
+#[cfg(unix)]
 /// Cada línea es `+pid segundos` al encender y `-pid` al apagar.
 fn leer_pendientes(entrada: impl BufRead) -> Vec<(u32, Duration)> {
     let mut vivos: Vec<(u32, Duration)> = Vec::new();
@@ -223,7 +232,7 @@ fn leer_pendientes(entrada: impl BufRead) -> Vec<(u32, Duration)> {
     vivos
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod pruebas {
     use super::*;
 
@@ -232,12 +241,6 @@ mod pruebas {
         let lineas = "+10 5\n+20 5\n-10\nbasura\n\n+30 60\n+20 3\n";
         let seg = Duration::from_secs;
         assert_eq!(leer_pendientes(lineas.as_bytes()), vec![(30, seg(60)), (20, seg(3))]);
-    }
-
-    #[test]
-    fn nunca_manda_senales_a_todo_el_sistema() {
-        assert!(!senal_al_grupo(0, 0));
-        assert!(!senal_al_grupo(1, 0));
     }
 
     fn receta(carpeta: &std::path::Path, guion: &str) -> Receta {
@@ -258,7 +261,15 @@ mod pruebas {
             .stdout(Stdio::null())
             .spawn()
             .unwrap();
-        Guardia(Arc::new(Mutex::new(gato.stdin.take().unwrap())))
+        Guardia(Some(Arc::new(Mutex::new(gato.stdin.take().unwrap()))))
+    }
+
+    async fn hasta(que: &str, listo: impl Fn() -> bool) {
+        let limite = Instant::now() + Duration::from_secs(20);
+        while !listo() {
+            assert!(Instant::now() < limite, "se agotó el tiempo: {que}");
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
     }
 
     #[tokio::test]
@@ -271,8 +282,7 @@ mod pruebas {
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
         v.detener().await;
-        tokio::time::sleep(Duration::from_millis(100)).await;
-        assert!(!senal_al_grupo(pid, 0), "quedó algo vivo");
+        hasta("que no quede nada vivo", || !sistema::vive(pid)).await;
     }
 
     #[tokio::test]
@@ -281,10 +291,8 @@ mod pruebas {
         let v = Vigilado::encender(receta(t.path(), "echo x >> veces; exit 3"), guardia_de_prueba())
             .await
             .unwrap();
-        tokio::time::sleep(Duration::from_millis(1600)).await;
-        let veces = fs::read_to_string(t.path().join("veces")).unwrap().lines().count();
-        assert!(veces >= 2, "corrió {veces} veces");
-        assert_eq!(v.estado().codigo, 3);
+        let veces = || fs::read_to_string(t.path().join("veces")).unwrap_or_default().lines().count();
+        hasta("que se reinicie", || veces() >= 2 && v.estado().codigo == 3).await;
         v.detener().await;
     }
 

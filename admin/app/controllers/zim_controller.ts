@@ -1,3 +1,5 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
+import { replaceFile } from '../utils/windows_files.js'
 import { ZimService } from '#services/zim_service'
 import {
   assertNotPrivateUrl,
@@ -11,7 +13,6 @@ import { inject } from '@adonisjs/core'
 import logger from '@adonisjs/core/services/logger'
 import type { HttpContext } from '@adonisjs/core/http'
 import { createWriteStream } from 'fs'
-import { rename } from 'fs/promises'
 import { join, resolve, sep } from 'path'
 import { ZIM_STORAGE_PATH, ensureDirectoryExists, sanitizeFilename } from '../utils/fs.js'
 
@@ -137,7 +138,7 @@ export default class ZimController {
           part.pipe(ws)
         })
 
-        await rename(tmpPath, finalPath)
+        await replaceFile(tmpPath, finalPath)
         tmpPath = null
       })
 

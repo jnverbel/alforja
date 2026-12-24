@@ -189,12 +189,15 @@ export default class QueueWork extends BaseCommand {
     })
 
     // Graceful shutdown for all workers
-    process.on('SIGTERM', async () => {
-      this.logger.info('SIGTERM received. Shutting down workers...')
+    const shutdown = async (signal: string) => {
+      this.logger.info(`${signal} received. Shutting down workers...`)
       await Promise.all(workers.map((worker) => worker.close()))
       this.logger.info('All workers shut down gracefully.')
       process.exit(0)
-    })
+    }
+    process.on('SIGTERM', shutdown)
+    // Windows no tiene SIGTERM: Alforja pide el cierre con Control+C.
+    if (process.platform === 'win32') process.on('SIGINT', shutdown)
   }
 
   private async loadJobHandlers(): Promise<[Map<string, any>, Map<string, string>]> {

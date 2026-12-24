@@ -1,4 +1,5 @@
 // Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
+import { deleteZimFile } from '../utils/windows_files.js'
 import { Job, UnrecoverableError } from 'bullmq'
 import { RunDownloadJobParams, DownloadProgressData } from '../../types/downloads.js'
 import { QueueService } from '#services/queue_service'
@@ -225,7 +226,7 @@ export class RunDownloadJob {
                   isSafeOldContentPath(oldFilePath, resourceMetadata.resource_id, filetype, previousIds)
                 ) {
                   try {
-                    await deleteFileIfExists(oldFilePath)
+                    await (filetype === 'zim' ? deleteZimFile : deleteFileIfExists)(oldFilePath)
                     console.log(`[RunDownloadJob] Deleted old file: ${oldFilePath}`)
                   } catch (deleteError) {
                     console.warn(

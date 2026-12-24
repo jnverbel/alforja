@@ -62,7 +62,7 @@ export class DockerService {
 
   constructor() {
     // Support both Linux (production) and Windows (development with Docker Desktop)
-    const isWindows = process.platform === 'win32'
+    const isWindows = process.platform === 'win32' && !IS_NATIVE
     if (isWindows) {
       // Windows Docker Desktop uses named pipe
       this.docker = new Docker({ socketPath: '//./pipe/docker_engine' })

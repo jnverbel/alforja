@@ -654,7 +654,7 @@ export class SystemService {
           // run on a GPU this host's lspci knows nothing about, so a reachable
           // external Ollama vetoes the verdict.
           const unacceleratedVendor = findUnacceleratedGpuVendor(graphics.controllers)
-          if (unacceleratedVendor && !(await this.getExternalOllamaGpuInfo())) {
+          if (unacceleratedVendor && !IS_NATIVE && !(await this.getExternalOllamaGpuInfo())) {
             gpuHealth.status = 'unsupported'
             gpuHealth.gpuVendor = unacceleratedVendor
             gpuHealth.ollamaGpuAccessible = false

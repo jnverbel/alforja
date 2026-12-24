@@ -2,7 +2,6 @@
 
 use std::fs::{self, File};
 use std::net::{Ipv4Addr, TcpListener};
-use std::os::fd::AsRawFd;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
@@ -11,9 +10,9 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
 use crate::motor::{Motor, PROGRAMAS, entorno_basico, id_nuevo};
-use crate::proceso::{Guardia, Receta, Vigilado};
+use crate::proceso::{self, Guardia, Receta, Vigilado};
 use crate::rutas::{Rutas, escribir};
-use crate::api;
+use crate::{api, sistema};
 
 pub const PUERTO_PANEL: u16 = 48080;
 const PUERTO_MYSQL: u16 = 48306;
@@ -60,8 +59,7 @@ fn escribir_privado(archivo: &Path, texto: &str) -> Result<(), String> {
 /// Impide abrir dos veces los mismos datos. Se libera al soltar el archivo.
 fn candado(rutas: &Rutas) -> Result<File, String> {
     let f = File::create(rutas.datos.join(".candado")).map_err(|e| e.to_string())?;
-    // SAFETY: el descriptor es válido mientras exista `f`.
-    if unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
+    if f.try_lock().is_err() {
         return Err("Alforja ya está abierta con estos datos.".into());
     }
     Ok(f)
@@ -78,7 +76,7 @@ async fn esperar_puertos_libres() -> Result<(), String> {
         match ocupado {
             None => return Ok(()),
             Some(p) if Instant::now() > limite => {
-                return Err(format!("Otro programa está usando el puerto {p} de este Mac."));
+                return Err(format!("Otro programa está usando el puerto {p} de este {}.", sistema::EQUIPO));
             }
             _ => tokio::time::sleep(Duration::from_millis(300)).await,
         }
@@ -101,7 +99,7 @@ impl Nomad {
             esperar_puertos_libres()
                 .await
                 .map_err(|e| format!("Si NOMAD está abierta, ciérrala y vuelve a intentar. {e}"))?;
-            fs::rename(&anterior, &rutas.datos)
+            sistema::mover(&anterior, &rutas.datos)
                 .map_err(|e| format!("No se pudo renombrar «{}»: {e}", anterior.display()))?;
         }
         fs::create_dir_all(&rutas.datos)
@@ -109,6 +107,7 @@ impl Nomad {
         let candado = candado(&rutas)?;
         esperar_puertos_libres().await?;
         rutas.preparar(VERSION)?;
+        let rutas = rutas.vista();
         let claves = Claves::cargar(&rutas)?;
         let guardia = Guardia::iniciar().map_err(|e| e.to_string())?;
         sembrar(&rutas)?;
@@ -219,11 +218,7 @@ impl Nomad {
 /// los mapas abran sin internet.
 fn sembrar(rutas: &Rutas) -> Result<(), String> {
     let copiar = |carpeta: &str| {
-        // `-n` no pisa nada que ya esté.
-        let _ = std::process::Command::new("/bin/cp")
-            .arg("-Rn")
-            .args([rutas.recursos.join("semilla").join(carpeta), rutas.contenido()])
-            .status();
+        sistema::completar(&rutas.recursos.join("semilla").join(carpeta), &rutas.contenido());
     };
     if !rutas.datos.join("motor.json").exists() {
         copiar("zim");
@@ -252,15 +247,18 @@ async fn crear_base(rutas: &Rutas, guardia: &Guardia) -> Result<(), String> {
             "--initialize-insecure".into(),
             format!("--basedir={}", texto(rutas.componente("mysql"))),
             format!("--datadir={}", texto(&nueva)),
-        ],
-        programa: rutas.componente("mysql/bin/mysqld"),
+        ]
+        .into_iter()
+        .chain(mysql_de_windows())
+        .collect(),
+        programa: rutas.ejecutable("mysql/bin/mysqld"),
         entorno: entorno_basico(rutas),
         carpeta: rutas.trabajo.clone(),
         registro: rutas.registros().join("base-creacion.log"),
         gracia: Duration::from_secs(5),
     };
     correr(creacion, guardia).await?;
-    fs::rename(nueva, rutas.base("mysql")).map_err(|e| e.to_string())
+    sistema::mover(&nueva, &rutas.base("mysql")).map_err(|e| e.to_string())
 }
 
 /// Copia la base antes de cambiarla. En APFS la copia es inmediata y casi no ocupa. Si la vez
@@ -278,27 +276,28 @@ async fn respaldar_base(rutas: &Rutas) -> Result<(), String> {
         borrar(&nueva)?;
         clonar(&respaldo, &nueva).await?;
         borrar(&base)?;
-        return fs::rename(nueva, base).map_err(|e| e.to_string());
+        return sistema::mover(&nueva, &base).map_err(|e| e.to_string());
     }
     let nuevo = rutas.base("mysql.respaldo.nuevo");
     borrar(&nuevo)?;
     clonar(&base, &nuevo).await?;
     borrar(&respaldo)?;
-    fs::rename(nuevo, respaldo).map_err(|e| e.to_string())?;
+    sistema::mover(&nuevo, &respaldo).map_err(|e| e.to_string())?;
     escribir_privado(&marca, "")
 }
 
 async fn clonar(origen: &Path, destino: &Path) -> Result<(), String> {
-    let salida = tokio::process::Command::new("/bin/cp")
-        .arg("-Rc")
-        .args([origen, destino])
-        .output()
+    let (origen, destino) = (origen.to_path_buf(), destino.to_path_buf());
+    tokio::task::spawn_blocking(move || sistema::copiar(&origen, &destino))
         .await
-        .map_err(|e| e.to_string())?;
-    if salida.status.success() {
-        return Ok(());
-    }
-    Err(format!("No se pudo copiar la base de datos.\n{}", String::from_utf8_lossy(&salida.stderr)))
+        .map_err(|e| e.to_string())?
+        .map_err(|e| format!("No se pudo copiar la base de datos.\n{e}"))
+}
+
+/// En Windows, MySQL escribe su registro en la carpeta de datos y abre un segundo proceso que
+/// lo vigila. Ambas cosas ya las hace la app.
+fn mysql_de_windows() -> Vec<String> {
+    if cfg!(windows) { vec!["--console".into(), "--no-monitor".into()] } else { vec![] }
 }
 
 fn receta_mysql(rutas: &Rutas, claves: &Claves) -> Result<Receta, String> {
@@ -316,19 +315,23 @@ fn receta_mysql(rutas: &Rutas, claves: &Claves) -> Result<Receta, String> {
     escribir_privado(&inicio, &sql)?;
     Ok(Receta {
         nombre: "base de datos".into(),
-        programa: rutas.componente("mysql/bin/mysqld"),
+        programa: rutas.ejecutable("mysql/bin/mysqld"),
         args: vec![
             "--no-defaults".into(),
             format!("--basedir={}", texto(rutas.componente("mysql"))),
             format!("--datadir={}", texto(rutas.base("mysql"))),
             format!("--init-file={}", texto(inicio)),
+            #[cfg(unix)]
             format!("--socket={}", texto(rutas.trabajo.join("mysql.sock"))),
             format!("--port={PUERTO_MYSQL}"),
             "--bind-address=127.0.0.1".into(),
             "--mysqlx=OFF".into(),
             "--disable-log-bin".into(),
             "--performance-schema=OFF".into(),
-        ],
+        ]
+        .into_iter()
+        .chain(mysql_de_windows())
+        .collect(),
         entorno: entorno_basico(rutas),
         carpeta: rutas.trabajo.clone(),
         registro: rutas.registros().join("base.log"),
@@ -340,14 +343,14 @@ fn receta_colas(rutas: &Rutas) -> Receta {
     let datos = rutas.base("colas");
     let _ = fs::create_dir_all(&datos);
     let args = format!(
-        "--port {PUERTO_COLAS} --bind 127.0.0.1 --appendonly yes --maxmemory-policy noeviction --dir"
+        "--port {PUERTO_COLAS} --bind 127.0.0.1 --appendonly yes --maxmemory-policy noeviction --dir ."
     );
     Receta {
         nombre: "tareas de fondo".into(),
-        programa: rutas.componente("valkey/valkey-server"),
-        args: args.split(' ').map(String::from).chain([texto(datos)]).collect(),
+        programa: rutas.ejecutable("valkey/valkey-server"),
+        args: args.split(' ').map(String::from).collect(),
         entorno: entorno_basico(rutas),
-        carpeta: rutas.trabajo.clone(),
+        carpeta: datos,
         registro: rutas.registros().join("colas.log"),
         gracia: Duration::from_secs(20),
     }
@@ -365,8 +368,8 @@ fn receta_panel(rutas: &Rutas, claves: &Claves, nombre: &str, orden: &[&str]) ->
             ("LOG_LEVEL", "info".into()),
             ("APP_KEY", claves.panel.clone()),
             ("NOMAD_STORAGE_PATH", texto(rutas.trabajo.join("storage"))),
-            ("DOCKER_SOCKET", texto(rutas.socket_motor())),
-            ("PMTILES_BINARY", texto(rutas.componente("pmtiles/pmtiles"))),
+            ("DOCKER_SOCKET", sistema::canal_del_motor(rutas)),
+            ("PMTILES_BINARY", texto(rutas.ejecutable("pmtiles/pmtiles"))),
             ("DB_HOST", "127.0.0.1".into()),
             ("DB_PORT", PUERTO_MYSQL.to_string()),
             ("DB_DATABASE", "nomad".into()),
@@ -382,7 +385,7 @@ fn receta_panel(rutas: &Rutas, claves: &Claves, nombre: &str, orden: &[&str]) ->
     args.extend(orden[1..].iter().map(|a| a.to_string()));
     Receta {
         nombre: nombre.into(),
-        programa: rutas.componente("node/node"),
+        programa: rutas.ejecutable("node/node"),
         args,
         entorno,
         carpeta: rutas.trabajo.clone(),
@@ -393,12 +396,12 @@ fn receta_panel(rutas: &Rutas, claves: &Claves, nombre: &str, orden: &[&str]) ->
 
 /// Corre un paso de una sola vez y falla con el final de su registro.
 async fn correr(r: Receta, guardia: &Guardia) -> Result<(), String> {
-    let hijo = r
-        .comando()
+    let mut comando = r.comando();
+    comando
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
-        .kill_on_drop(true)
-        .spawn()
+        .kill_on_drop(true);
+    let hijo = proceso::abrir(&mut comando)
         .map_err(|e| format!("No se pudo abrir {}: {e}", r.nombre))?;
     let pid = hijo.id().unwrap_or_default();
     guardia.anotar(pid, r.gracia);
@@ -512,8 +515,11 @@ mod pruebas {
         fs::remove_dir(r.base("mysql")).unwrap();
         let a = Claves::cargar(&r).unwrap();
         assert_eq!(a.base, Claves::cargar(&r).unwrap().base);
-        use std::os::unix::fs::PermissionsExt;
-        let permisos = fs::metadata(t.path().join("claves.json")).unwrap().permissions();
-        assert_eq!(permisos.mode() & 0o777, 0o600);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let permisos = fs::metadata(t.path().join("claves.json")).unwrap().permissions();
+            assert_eq!(permisos.mode() & 0o777, 0o600);
+        }
     }
 }

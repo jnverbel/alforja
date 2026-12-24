@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { Job, UnrecoverableError } from 'bullmq'
 import { QueueService } from '#services/queue_service'
 import { EmbedJobWithProgress } from '../../types/rag.js'
@@ -490,7 +491,7 @@ export class EmbedFileJob {
 
     for (const job of failedJobs) {
       const filePath = (job.data as EmbedFileJobParams).filePath
-      if (filePath && filePath.includes(RagService.UPLOADS_STORAGE_PATH)) {
+      if (filePath && filePath.replaceAll('\\', '/').includes(RagService.UPLOADS_STORAGE_PATH)) {
         try {
           await fs.unlink(filePath)
           filesDeleted++
@@ -525,7 +526,7 @@ export class EmbedFileJob {
       const filePath = (job.data as EmbedFileJobParams).filePath
       // Same guard as cleanupFailedJobs: only delete user uploads, never ZIM
       // library files or Nomad docs that live outside the uploads path.
-      if (filePath && filePath.includes(RagService.UPLOADS_STORAGE_PATH)) {
+      if (filePath && filePath.replaceAll('\\', '/').includes(RagService.UPLOADS_STORAGE_PATH)) {
         try {
           await fs.unlink(filePath)
           filesDeleted++

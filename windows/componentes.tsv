@@ -1,0 +1,14 @@
+# nombre	archivo	sha256	dirección
+node	node.zip	4a191082e9706866830379d577d2cc8a50c776fcd9436a8d061b063ed0d9a0e3	https://nodejs.org/dist/v22.23.5/node-v22.23.5-win-x64.zip
+mysql	mysql.zip	3b950db31c33fb59252568c012bd9ee5fac50811e778ca7c8f1a0dc91686cd6f	https://dev.mysql.com/get/Downloads/MySQL-8.4/mysql-8.4.10-winx64.zip
+valkey	valkey.tgz	3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8	https://github.com/valkey-io/valkey/archive/refs/tags/9.2.2.tar.gz
+kiwix	kiwix.zip	fcd01ed2b93e9a68632c7863c83b9f66bf64406a66357be1df7b8b75596f3e45	https://download.kiwix.org/release/kiwix-tools/kiwix-tools_win-x86_64-3.8.1.zip
+libzim	libzim.zip	6e9bbfcd6c43d67c1d0ee98c9279362f3c3dac82d49fc0b60bdc9d9a17c6735a	https://download.openzim.org/release/libzim/libzim_win-x86_64-9.8.2.zip
+qdrant	qdrant.zip	a1159282922776a05bdeaad9e90c85d8d1ca0bc90d9e5e4add56133e15748753	https://github.com/qdrant/qdrant/releases/download/v1.16.3/qdrant-x86_64-pc-windows-msvc.zip
+ollama	ollama.zip	52cb36a62e7e501f61514f60212dec7117b6c098811357585e02fffe32d2fcd7	https://github.com/ollama/ollama/releases/download/v0.33.3/ollama-windows-amd64.zip
+pmtiles	pmtiles.zip	46e385857aac060f18d03264c1d7c05062cb038bc40f177a7c44abe188a8c675	https://github.com/protomaps/go-pmtiles/releases/download/v1.30.2/go-pmtiles_1.30.2_Windows_x86_64.zip
+mapas	mapas.tar.gz	93181e170120fbb32d00ee1cd00c2f79a9c771e29573023bac54f512f80be370	https://github.com/Crosstalk-Solutions/project-nomad-maps/raw/5b444051914fbf4960be2e64c0fb11f507db7efd/base-assets.tar.gz
+licencia-kiwix	licencia-kiwix.txt	fc82ca8b6fdb18d4e3e85cfd8ab58d1bcd3f1b29abe782895abd91d64763f8e7	https://raw.githubusercontent.com/kiwix/kiwix-tools/3.8.1/COPYING
+licencia-qdrant	licencia-qdrant.txt	c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4	https://raw.githubusercontent.com/qdrant/qdrant/v1.16.3/LICENSE
+licencia-pmtiles	licencia-pmtiles.txt	9500fb7d824af20acfb30e32e8350d98ba60525610a91008e91fd83e16da7bb5	https://raw.githubusercontent.com/protomaps/go-pmtiles/v1.30.2/LICENSE
+licencia-ollama	licencia-ollama.txt	5934ed2ce0d15154bcdb9c85203210abac0da4314af34081e36df4599f90b226	https://raw.githubusercontent.com/ollama/ollama/v0.33.3/LICENSE

@@ -1,5 +1,5 @@
 //! Motor de aplicaciones. El panel cree que habla con Docker; en realidad cada «contenedor»
-//! es un programa de macOS incluido en la app. Así el panel casi no cambia frente al
+//! es un programa incluido en la app. Así el panel casi no cambia frente al
 //! proyecto original.
 
 use std::collections::BTreeMap;
@@ -15,6 +15,7 @@ use tokio::sync::Mutex;
 
 use crate::proceso::{Estado, Guardia, Receta, Vigilado};
 use crate::rutas::{Rutas, escribir};
+use crate::sistema;
 
 /// Programas que trae la app. La versión debe ser la misma del catálogo del panel
 /// (`service_seeder.ts`) y la de `componentes.tsv`; una prueba lo comprueba.
@@ -257,9 +258,10 @@ impl Motor {
         for libro in fs::read_dir(&carpeta).map_err(|e| e.to_string())?.flatten() {
             if libro.path().extension().is_some_and(|x| x == "zim") {
                 // Un libro dañado no debe impedir que abran los demás.
-                let _ = std::process::Command::new(self.rutas.componente("kiwix/kiwix-manage"))
-                    .args([biblioteca.as_os_str(), "add".as_ref(), libro.path().as_os_str()])
-                    .output();
+                let mut c = std::process::Command::new(self.rutas.ejecutable("kiwix/kiwix-manage"));
+                c.args([biblioteca.as_os_str(), "add".as_ref(), libro.path().as_os_str()]);
+                sistema::separar(&mut c);
+                let _ = c.output();
             }
         }
         Ok(())
@@ -311,11 +313,11 @@ impl Motor {
                 fijo("OLLAMA_MODELS", texto(base.join("models")));
                 ("ollama/ollama", vec!["serve".into()], base)
             }
-            otro => return Err(format!("{otro} no está disponible en Mac")),
+            otro => return Err(format!("{otro} no está disponible en {}", sistema::EQUIPO)),
         };
         Ok(Receta {
             nombre: p.servicio.into(),
-            programa: self.rutas.componente(programa),
+            programa: self.rutas.ejecutable(programa),
             args,
             entorno,
             carpeta,
@@ -379,16 +381,24 @@ fn reparar_descargas(carpeta: &Path) {
 }
 
 /// Entorno mínimo: nada del usuario se filtra a los programas, y lo que guarden en su
-/// «carpeta de inicio» queda en el disco externo y no en el Mac.
+/// «carpeta de inicio» queda en el disco externo y no en el equipo.
 pub fn entorno_basico(rutas: &Rutas) -> Vec<(String, String)> {
-    [
-        ("PATH", "/usr/bin:/bin:/usr/sbin:/sbin".into()),
-        ("LANG", "es_CO.UTF-8".into()),
-        ("HOME", rutas.datos.join("casa").to_string_lossy().into_owned()),
-        ("TMPDIR", rutas.trabajo.to_string_lossy().into_owned()),
-    ]
-    .map(|(k, v): (&str, String)| (k.to_string(), v))
-    .into()
+    let casa = rutas.datos.join("casa").to_string_lossy().into_owned();
+    let temporal = rutas.trabajo.to_string_lossy().into_owned();
+    let propias: &[(&str, &String)] = if cfg!(windows) {
+        &[
+            ("USERPROFILE", &casa),
+            ("HOME", &casa),
+            ("APPDATA", &casa),
+            ("LOCALAPPDATA", &casa),
+            ("TEMP", &temporal),
+            ("TMP", &temporal),
+        ]
+    } else {
+        &[("HOME", &casa), ("TMPDIR", &temporal)]
+    };
+    let del_sistema = sistema::entorno().into_iter().map(|(k, v)| (k.to_string(), v));
+    del_sistema.chain(propias.iter().map(|(k, v)| (k.to_string(), v.to_string()))).collect()
 }
 
 fn inicial(p: &Programa) -> Contenedor {
@@ -441,8 +451,7 @@ pub fn ahora() -> u64 {
 /// 32 bytes al azar en hexadecimal, como los identificadores de Docker.
 pub fn id_nuevo() -> String {
     let mut bytes = [0u8; 32];
-    // SAFETY: el búfer es válido y mide exactamente lo que se indica.
-    unsafe { libc::arc4random_buf(bytes.as_mut_ptr().cast(), bytes.len()) };
+    getrandom::fill(&mut bytes).expect("el sistema da números al azar");
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 

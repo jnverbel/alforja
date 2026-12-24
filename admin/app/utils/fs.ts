@@ -1,3 +1,5 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
+import { retryWhileBusy } from './windows_files.js'
 import { mkdir, open, readdir, readFile, stat, unlink } from 'fs/promises'
 import path, { join } from 'path'
 import { FileEntry } from '../../types/files.js'
@@ -139,7 +141,7 @@ export async function isValidZimFile(filePath: string): Promise<boolean> {
 
 export async function deleteFileIfExists(path: string): Promise<void> {
   try {
-    await unlink(path)
+    await retryWhileBusy(() => unlink(path))
   } catch (error: any) {
     if (error.code !== 'ENOENT') {
       throw error

@@ -1,7 +1,8 @@
 // Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
+import { replaceFile } from '../utils/windows_files.js'
 import { IS_NATIVE } from '../utils/native_runtime.js'
 import { XMLBuilder, XMLParser } from 'fast-xml-parser'
-import { readFile, writeFile, rename, readdir } from 'fs/promises'
+import { readFile, writeFile, readdir } from 'fs/promises'
 import { join } from 'path'
 import { Archive } from '@openzim/libzim'
 import { KIWIX_LIBRARY_XML_PATH, ZIM_STORAGE_PATH, ensureDirectoryExists, isValidZimFile } from '../utils/fs.js'
@@ -158,7 +159,7 @@ export class KiwixLibraryService {
     const filePath = this.getLibraryFilePath()
     const tmpPath = `${filePath}.tmp.${randomUUID()}`
     await writeFile(tmpPath, content, 'utf-8')
-    await rename(tmpPath, filePath)
+    await replaceFile(tmpPath, filePath)
   }
 
   private _parseExistingBooks(xmlContent: string): KiwixBook[] {

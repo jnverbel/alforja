@@ -12,41 +12,7 @@ if lsof "$DESTINO/Alforja Datos/.candado" > /dev/null 2>&1; then
 fi
 export CARGO_TARGET_DIR="$C/target"
 
-# Paquetes que solo usa el navegador: ya van compilados en public/assets.
-# De @scalar queda api-reference, que el servidor entrega en /reference.
-SOLO_NAVEGADOR=(@tabler @phosphor-icons @vis.gl @codemirror @uppy maplibre-gl react-aria typescript)
-
-panel() {
-  local P="$C/panel"
-  cd "$RAIZ/admin"
-  # El generador reescribe estos archivos con otro formato; al final se dejan como estaban.
-  rm -rf "$C/datos-originales" && cp -R app/data "$C/datos-originales"
-  local bien=1
-  { npm run --silent gen:curated-data && NODE_ENV=production node ace build; } || bien=0
-  cp "$C"/datos-originales/*.ts app/data/
-  [ "$bien" = 1 ]
-  rm -rf "$P"
-  cp -Rc build "$P" 2>/dev/null || cp -R build "$P"
-  rm -rf build "$P/tests" "$P/inertia"
-  find "$P" -name '*.js.map' -delete
-  # Se parte de lo ya instalado: libzim no compila en rutas con espacios.
-  cp -R node_modules "$P/node_modules"
-  (cd "$P" && npm prune --omit=dev --ignore-scripts --no-audit --no-fund --loglevel=error)
-  (cd "$P/node_modules" && rm -rf "${SOLO_NAVEGADOR[@]}" &&
-    find @scalar -mindepth 1 -maxdepth 1 ! -name api-reference -exec rm -rf {} + && find . -name '*.map' -type f -delete)
-  # Restos de compilar los módulos nativos: solo sirven los .node, y guardan rutas de este Mac.
-  find "$P/node_modules" -path '*/build/*' \( -name '*.d' -o -name '*.o' -o -name '*.mk' -o -name Makefile -o -name config.gypi \) -type f -delete
-  if grep -rlIF "$HOME" "$P/public" "$P/node_modules"; then echo "Error: quedaron rutas de este Mac" >&2; exit 1; fi
-  # La firma de la app no admite enlaces rotos.
-  find "$P/node_modules" -type l ! -exec test -e {} \; -delete
-  cp -R docs "$P/docs"
-  cp -R "$RAIZ/collections" "$P/collections"
-  cp "$RAIZ/README.md" "$P/README.md"
-  mkdir -p "$P/assets/calibre"
-  cp "$RAIZ/install/calibre-empty-library/metadata.db" "$P/assets/calibre/"
-  # Identifica esta construcción: al cambiar, la app actualiza la base de datos.
-  echo "$(git -C "$RAIZ" rev-parse HEAD) $(date -u +%FT%TZ)" > "$P/CONSTRUCCION"
-}
+source "$RAIZ/mac/comun.sh"
 
 app() {
   cd "$RAIZ/mac/app"
@@ -73,13 +39,7 @@ cp -Rc "$C/componentes" "$R/componentes"
 cp -Rc "$C/panel" "$R/panel"
 cp -Rc "$C/semilla" "$R/semilla"
 mkdir -p "$R/semilla/zim"
-mkdir "$R/licencias"
-cp "$RAIZ/LICENSE" "$R/licencias/Alforja y Project NOMAD.txt"
-cp "$RAIZ/CAMBIOS.md" "$RAIZ/mac/LICENCIAS.md" "$R/licencias/"
-for p in kiwix mysql node ollama pmtiles qdrant valkey; do
-  cat "$R/componentes/$p"/*LICENSE "$R/componentes/$p"/COPYING > "$R/licencias/$p.txt" 2>/dev/null || true
-  [ -s "$R/licencias/$p.txt" ] || { echo "Error: falta la licencia de $p" >&2; exit 1; }
-done
+licencias "$R" "$RAIZ/mac/LICENCIAS.md" kiwix mysql node ollama pmtiles qdrant valkey
 cp "$RAIZ/install/wikipedia_en_100_mini_2026-01.zim" "$R/semilla/zim/"
 
 bash "$RAIZ/mac/firmar.sh" "$NUEVA" "${FIRMA:--}"
