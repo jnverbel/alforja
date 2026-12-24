@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import classNames from '~/lib/classNames'
 import { useTranslation } from 'react-i18next'
 import ReactMarkdown from 'react-markdown'

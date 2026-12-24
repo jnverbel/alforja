@@ -1,18 +1,21 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { ensureDirectoryExists, getFile } from '../utils/fs.js'
 
 /**
- * Manages the user-editable `NOMAD.md` file that is injected as a system prompt
+ * Manages the user-editable `ALFORJA.md` file that is injected as a system prompt
  * during chat completions. The file lives in the admin storage directory
- * (`/app/storage/NOMAD.md` in the container, `/opt/project-nomad/storage/NOMAD.md`
+ * (`/app/storage/ALFORJA.md` in the container, `/opt/project-nomad/storage/ALFORJA.md`
  * on the host), so an end user can also edit it directly on disk. The file is
  * created lazily on the first save — a missing or empty file simply means no
  * custom prompt is injected.
  */
 export class NomadMdService {
-  static STORAGE_PATH = 'storage/NOMAD.md'
+  static STORAGE_PATH = 'storage/ALFORJA.md'
+  /** Name used before the project was renamed; read until the first save. */
+  static LEGACY_PATH = 'storage/NOMAD.md'
 
   private get filePath(): string {
     return join(process.cwd(), NomadMdService.STORAGE_PATH)
@@ -23,7 +26,9 @@ export class NomadMdService {
    * exist yet (the editor renders a template client-side in that case).
    */
   async read(): Promise<string> {
-    const content = await getFile(this.filePath, 'string')
+    const content =
+      (await getFile(this.filePath, 'string')) ??
+      (await getFile(join(process.cwd(), NomadMdService.LEGACY_PATH), 'string'))
     return content ?? ''
   }
 

@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { formatBytes } from '~/lib/util'
 import DynamicIcon, { DynamicIconName } from './DynamicIcon'
 import type { CollectionWithStatus } from '../../types/collections'

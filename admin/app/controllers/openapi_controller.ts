@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -31,7 +32,7 @@ const REFERENCE_HTML = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Nomad Admin API Reference</title>
+    <title>Alforja API Reference</title>
   </head>
   <body>
     <div id="app"></div>

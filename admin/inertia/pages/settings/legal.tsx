@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { Head } from '@inertiajs/react'
 import { useTranslation, Trans } from 'react-i18next'
 import SettingsLayout from '~/layouts/SettingsLayout'
@@ -15,6 +16,7 @@ export default function LegalPage() {
           <section className="mb-10">
             <h2 className="text-2xl font-semibold mb-4">{t('settingsSystem.legal.license.title')}</h2>
             <p className="text-text-primary mb-3">{t('settingsSystem.legal.license.copyright')}</p>
+            <p className="text-text-primary mb-3">{t('settingsSystem.legal.license.modified')}</p>
             <p className="text-text-primary mb-3">
               {t('settingsSystem.legal.license.p1')}
             </p>
@@ -63,7 +65,28 @@ export default function LegalPage() {
                 <br />
                 <a href="https://github.com/qdrant/qdrant" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://github.com/qdrant/qdrant</a>
               </li>
+              <li>
+                <strong>MySQL</strong> {t('settingsSystem.legal.thirdParty.mysql')}
+                <br />
+                <a href="https://github.com/mysql/mysql-server" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://github.com/mysql/mysql-server</a>
+              </li>
+              <li>
+                <strong>Valkey</strong> {t('settingsSystem.legal.thirdParty.valkey')}
+                <br />
+                <a href="https://valkey.io" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://valkey.io</a>
+              </li>
+              <li>
+                <strong>Node.js</strong> {t('settingsSystem.legal.thirdParty.node')}
+                <br />
+                <a href="https://nodejs.org" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://nodejs.org</a>
+              </li>
+              <li>
+                <strong>PMTiles</strong> {t('settingsSystem.legal.thirdParty.pmtiles')}
+                <br />
+                <a href="https://github.com/protomaps/go-pmtiles" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://github.com/protomaps/go-pmtiles</a>
+              </li>
             </ul>
+            <p className="text-text-primary mt-4">{t('settingsSystem.legal.thirdParty.included')}</p>
           </section>
 
           {/* Privacy Statement */}

@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { Head, router } from '@inertiajs/react'
 import { useAiAssistantName } from '~/hooks/useAiAssistantName'
 import { useRef, useState } from 'react'

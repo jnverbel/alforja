@@ -9,11 +9,11 @@
     "upload": "Subir",
     "whyTitle": "¿Por qué subir documentos a tu base de conocimiento?",
     "why1Title": "Integración de la base de conocimiento con {{name}}",
-    "why1Body": "Cuando subes documentos a tu base de conocimiento, NOMAD procesa e indexa el contenido (embeddings) y lo deja accesible directamente para {{name}}. Así, {{name}} puede consultar tus documentos durante las conversaciones y dar respuestas más precisas y personalizadas basadas en tus datos.",
+    "why1Body": "Cuando subes documentos a tu base de conocimiento, Alforja procesa e indexa el contenido (embeddings) y lo deja accesible directamente para {{name}}. Así, {{name}} puede consultar tus documentos durante las conversaciones y dar respuestas más precisas y personalizadas basadas en tus datos.",
     "why2Title": "Procesamiento de documentos mejorado con OCR",
-    "why2Body": "NOMAD incluye reconocimiento óptico de caracteres (OCR), que le permite extraer texto de documentos basados en imágenes, como PDF escaneados o fotos. Así, aunque tus documentos no estén en un formato de texto estándar, NOMAD puede procesar e indexar su contenido para que la IA acceda a él.",
+    "why2Body": "Alforja incluye reconocimiento óptico de caracteres (OCR), que le permite extraer texto de documentos basados en imágenes, como PDF escaneados o fotos. Así, aunque tus documentos no estén en un formato de texto estándar, Alforja puede procesar e indexar su contenido para que la IA acceda a él.",
     "why3Title": "Integración con la biblioteca de información",
-    "why3Body": "NOMAD descubrirá y extraerá automáticamente cualquier contenido que guardes en tu biblioteca de información (si está instalada) y lo pondrá al instante a disposición de {{name}} sin pasos adicionales.",
+    "why3Body": "Alforja descubrirá y extraerá automáticamente cualquier contenido que guardes en tu biblioteca de información (si está instalada) y lo pondrá al instante a disposición de {{name}} sin pasos adicionales.",
     "autoIndexTitle": "¿Indexar automáticamente el contenido nuevo para la IA?",
     "autoIndexHint": "El contenido indexado suele ocupar entre 5 y 10 veces el tamaño original del archivo en disco. Los cambios se aplican al contenido que agregues después de modificar este ajuste.",
     "ingestPolicyAria": "Política de indexado",
@@ -44,7 +44,7 @@
       "collection": "Colección",
       "active": "Activo"
     },
-    "managedByNomad": "Gestionado por NOMAD",
+    "managedByNomad": "Gestionado por Alforja",
     "removeConfirm": "¿Quitar de la base de conocimiento?",
     "deleting": "Eliminando…",
     "delete": "Eliminar",
@@ -103,13 +103,13 @@
     "syncModal": {
       "title": "¿Confirmar sincronización?",
       "confirm": "Confirmar sincronización",
-      "body": "Se analizarán los directorios de almacenamiento de NOMAD en busca de archivos nuevos y se pondrán en cola para procesarlos. Es útil si has agregado archivos manualmente al almacenamiento o quieres asegurarte de que todo esté al día. Si se encuentran archivos nuevos y se procesan, el uso de recursos puede aumentar temporalmente. ¿Seguro que quieres continuar?"
+      "body": "Se analizarán los directorios de almacenamiento de Alforja en busca de archivos nuevos y se pondrán en cola para procesarlos. Es útil si has agregado archivos manualmente al almacenamiento o quieres asegurarte de que todo esté al día. Si se encuentran archivos nuevos y se procesan, el uso de recursos puede aumentar temporalmente. ¿Seguro que quieres continuar?"
     },
     "reembedAllModal": {
       "title": "¿Reindexar todos los documentos?",
       "confirming": "Reindexando…",
-      "intro_one": "Se volverá a procesar cada documento de tu base de conocimiento: unos <strong>{{count}} archivo</strong>. Por cada archivo, NOMAD eliminará los embeddings existentes de Qdrant y pondrá en cola un nuevo trabajo de indexado con el fragmentado y el modelo de embeddings actuales.",
-      "intro_other": "Se volverá a procesar cada documento de tu base de conocimiento: unos <strong>{{count}} archivos</strong>. Por cada archivo, NOMAD eliminará los embeddings existentes de Qdrant y pondrá en cola un nuevo trabajo de indexado con el fragmentado y el modelo de embeddings actuales.",
+      "intro_one": "Se volverá a procesar cada documento de tu base de conocimiento: unos <strong>{{count}} archivo</strong>. Por cada archivo, Alforja eliminará los embeddings existentes de Qdrant y pondrá en cola un nuevo trabajo de indexado con el fragmentado y el modelo de embeddings actuales.",
+      "intro_other": "Se volverá a procesar cada documento de tu base de conocimiento: unos <strong>{{count}} archivos</strong>. Por cada archivo, Alforja eliminará los embeddings existentes de Qdrant y pondrá en cola un nuevo trabajo de indexado con el fragmentado y el modelo de embeddings actuales.",
       "purposeTitle": "Para qué sirve",
       "purposeBody": "Úsalo cuando haya cambiado el modelo de embeddings o la lógica de fragmentado, o cuando sospeches que los vectores almacenados están obsoletos. Los archivos del disco <em>no</em> se eliminan, y los puntos huérfanos cuyo archivo de origen ya no existe se conservarán intactos (consulta <em>Restablecer y reconstruir</em> si quieres empezar totalmente de cero).",
       "headsUp": "Ten en cuenta",
@@ -180,12 +180,12 @@
   },
   "nomadMd": {
     "intro": "Instrucciones personalizadas que se envían a {{name}} como prompt del sistema en cada chat.",
-    "tip": "Consejo: este archivo también se guarda en el disco en <code>storage/NOMAD.md</code> y se puede editar directamente.",
+    "tip": "Consejo: este archivo también se guarda en el disco en <code>storage/ALFORJA.md</code> y se puede editar directamente.",
     "save": "Guardar",
-    "saved": "NOMAD.md guardado. Se aplica a los mensajes nuevos.",
-    "saveFailed": "No se pudo guardar NOMAD.md.",
+    "saved": "ALFORJA.md guardado. Se aplica a los mensajes nuevos.",
+    "saveFailed": "No se pudo guardar ALFORJA.md.",
     "closeAria": "Cerrar",
-    "template": "# NOMAD.md\n\n<!--\nEste archivo contiene instrucciones personalizadas para tu asistente de IA. Todo\nlo que hay aquí se envía al asistente como prompt del sistema en cada chat:\núsalo para definir su personalidad, tono, prioridades y normas permanentes.\n\nTambién se guarda en el disco en storage/NOMAD.md, así que puedes editarlo\ndirectamente. Sustituye esta plantilla por tus propias instrucciones y oprime Guardar.\n-->\n\n## Sobre mí\n\n- (p. ej., estoy montando una granja autosuficiente en un clima frío.)\n\n## Cómo debe responder el asistente\n\n- Ser conciso y práctico.\n- Priorizar la seguridad y los métodos probados.\n"
+    "template": "# ALFORJA.md\n\n<!--\nEste archivo contiene instrucciones personalizadas para tu asistente de IA. Todo\nlo que hay aquí se envía al asistente como prompt del sistema en cada chat:\núsalo para definir su personalidad, tono, prioridades y normas permanentes.\n\nTambién se guarda en el disco en storage/ALFORJA.md, así que puedes editarlo\ndirectamente. Sustituye esta plantilla por tus propias instrucciones y oprime Guardar.\n-->\n\n## Sobre mí\n\n- (p. ej., estoy montando una granja autosuficiente en un clima frío.)\n\n## Cómo debe responder el asistente\n\n- Ser conciso y práctico.\n- Priorizar la seguridad y los métodos probados.\n"
   },
   "guardrail": {
     "title": "Confirma la operación de indexado de IA de gran tamaño",

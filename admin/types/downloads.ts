@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 export type DoResumableDownloadParams = {
   url: string
   filepath: string

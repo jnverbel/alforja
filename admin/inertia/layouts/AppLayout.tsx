@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { useState } from 'react'
 import Footer from '~/components/Footer'
 import ChatButton from '~/components/chat/ChatButton'
@@ -48,13 +49,13 @@ export default function AppLayout({
         onClick={() => router.visit('/home')}
       >
         <img
-          src="/nomad-primary.svg"
+          src={compact ? '/alforja-icono.svg' : '/alforja.svg'}
           alt={t('common.logoAlt')}
           className={compact ? 'h-12 w-12 object-contain' : 'h-40 w-40 object-contain'}
         />
         <h1
           className={classNames(
-            'font-bold text-desert-green',
+            'text-center font-bold text-desert-green',
             compact ? 'text-2xl' : 'text-5xl'
           )}
         >

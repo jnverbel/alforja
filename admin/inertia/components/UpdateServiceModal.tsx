@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { useState } from "react"
 import { ServiceSlim } from "../../types/services"
 import StyledModal from "./StyledModal"

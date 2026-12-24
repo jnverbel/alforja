@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { IS_NATIVE, STORAGE_ROOT, storageVolume } from '../utils/native_runtime.js'
 import Service from '#models/service'
 import InstalledResource from '#models/installed_resource'
@@ -693,6 +694,11 @@ export class SystemService {
     latestVersion: string
     message?: string
   }> {
+    // Alforja.app no se actualiza con las versiones del proyecto original.
+    if (IS_NATIVE) {
+      const version = SystemService.getAppVersion()
+      return { success: true, updateAvailable: false, currentVersion: version, latestVersion: version }
+    }
     try {
       const currentVersion = SystemService.getAppVersion()
       const cachedUpdateAvailable = await KVStore.getValue('system.updateAvailable')
@@ -819,7 +825,7 @@ export class SystemService {
     const isEnabled = (v: any) => v === true || v === 'true'
 
     const lines: string[] = [
-      'Project NOMAD Debug Info',
+      'Alforja Debug Info',
       '========================',
       `App Version: ${appVersion}`,
       `Environment: ${environment}`,

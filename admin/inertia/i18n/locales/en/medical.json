@@ -9,7 +9,7 @@
     "matches": "Situation matches come from label text, not clinical recommendations — they can be incomplete or include products you wouldn’t expect.",
     "followProduct": "Always follow the directions on the <strong>actual product you have</strong>; dosages and warnings differ between products.",
     "emergency": "In an emergency, or if symptoms are severe, worsening, or you’re unsure, <strong>contact a medical professional or call emergency services</strong>.",
-    "source": "Data is from openFDA (U.S. FDA, public domain). NOMAD is not affiliated with or endorsed by the FDA.",
+    "source": "Data is from openFDA (U.S. FDA, public domain). Alforja is not affiliated with or endorsed by the FDA.",
     "continue": "I understand — continue"
   },
   "resultRow": {
@@ -66,7 +66,7 @@
     "contraindications": "Contraindications",
     "whenUsing": "When Using",
     "stopUse": "Stop Use",
-    "footerSource": "<strong>Source:</strong> U.S. Food & Drug Administration drug labeling, via <strong>openFDA</strong> — public domain (CC0 1.0). NOMAD is not affiliated with or endorsed by the FDA.",
+    "footerSource": "<strong>Source:</strong> U.S. Food & Drug Administration drug labeling, via <strong>openFDA</strong> — public domain (CC0 1.0). Alforja is not affiliated with or endorsed by the FDA.",
     "footerNoRely": "Do not rely on this data to make decisions regarding medical care. While every effort is made to ensure accuracy, you should assume all results are unvalidated.",
     "lastRefreshed": "Last refreshed: {{date}}"
   },
@@ -86,7 +86,7 @@
     "noResults": "No results for \"{{query}}\"",
     "selectAbove": "Select drugs above to compare their labeled interaction warnings.",
     "loading": "Loading…",
-    "footer": "<strong>Source:</strong> U.S. Food & Drug Administration drug labeling, via <strong>openFDA</strong> — public domain (CC0 1.0). NOMAD is not affiliated with or endorsed by the FDA. Label data is provided as-is; do not rely on it for medical decisions.",
+    "footer": "<strong>Source:</strong> U.S. Food & Drug Administration drug labeling, via <strong>openFDA</strong> — public domain (CC0 1.0). Alforja is not affiliated with or endorsed by the FDA. Label data is provided as-is; do not rely on it for medical decisions.",
     "added": "Added",
     "add": "Add"
   },
@@ -156,7 +156,7 @@
     "updateData": "Update FDA data",
     "labelsInstalled": "{{formatted}} drug labels installed. Updating re-checks openFDA for a newer dataset and refreshes the offline copy.",
     "pageIntro": "Look up a medicine by name, or start from a symptom to find over-the-counter options — all from offline FDA drug labels.",
-    "footer": "<strong>Source:</strong> U.S. Food & Drug Administration drug labeling, via <strong>openFDA</strong> — public domain (CC0 1.0). NOMAD is not affiliated with or endorsed by the FDA. Label data and situation matches are label-text only; do not rely on them for medical decisions.",
+    "footer": "<strong>Source:</strong> U.S. Food & Drug Administration drug labeling, via <strong>openFDA</strong> — public domain (CC0 1.0). Alforja is not affiliated with or endorsed by the FDA. Label data and situation matches are label-text only; do not rely on them for medical decisions.",
     "selfCare": "Self-care",
     "herb": "Herb",
     "source": "Source: {{source}}",
@@ -176,7 +176,7 @@
     "remedies_one": "{{count}} remedy",
     "remedies_other": "{{count}} remedies",
     "sources": "Sources: NCCIH “Herbs at a Glance” (NIH) and US-government health guidance (CDC, MedlinePlus/NLM, FDA). Public domain (US government works).",
-    "footerSource": "<strong>Source:</strong> U.S. Food & Drug Administration drug labeling, via <strong>openFDA</strong> — public domain (CC0 1.0). NOMAD is not affiliated with or endorsed by the FDA.",
+    "footerSource": "<strong>Source:</strong> U.S. Food & Drug Administration drug labeling, via <strong>openFDA</strong> — public domain (CC0 1.0). Alforja is not affiliated with or endorsed by the FDA.",
     "footerMatches": "Matches are FDA label-indication text, not medical recommendations. Do not rely on this data to make decisions regarding medical care.",
     "selfCare": "Self-care",
     "herb": "Herb",

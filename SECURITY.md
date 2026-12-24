@@ -1,3 +1,4 @@
+<!-- Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md. -->
 # Security Policy
 
 ## Supported Versions
@@ -61,7 +62,7 @@ an offline, single-appliance, local-network product. Reports covering the
 following will usually be closed:
 
 - **No authentication on the Command Center.** This is intentional and
-  documented in the [README](README.md#about-security). NOMAD is designed to be
+  documented in the [README](docs/original/README.md#about-security). NOMAD is designed to be
   open on a trusted local network. If you need access control, use
   network-level controls. There is an open roadmap item if you want to vote for
   optional authentication:

@@ -1,12 +1,12 @@
 {
   "zim": {
-    "headTitle": "Administrador de contenido | Project NOMAD",
+    "headTitle": "Administrador de contenido",
     "title": "Administrador de contenido",
     "subtitle": "Gestiona tus archivos de contenido almacenados.",
     "hideUploader": "Ocultar cargador",
     "uploadZim": "Subir archivo ZIM",
     "rescan": "Reescanear biblioteca",
-    "rescanTitle": "Reconstruye el índice de la biblioteca de Kiwix a partir de los archivos del disco. Úsalo después de agregar archivos ZIM manualmente fuera de NOMAD.",
+    "rescanTitle": "Reconstruye el índice de la biblioteca de Kiwix a partir de los archivos del disco. Úsalo después de agregar archivos ZIM manualmente fuera de Alforja.",
     "uploadHint": "Sube un archivo ZIM desde tu navegador. Se admiten archivos de hasta 20 GB. Para mejores resultados, sube desde la misma máquina o a través de una conexión LAN estable. Los archivos más grandes deben copiarse directamente al volumen de almacenamiento.",
     "kiwixNotInstalled": "La aplicación Kiwix no está instalada. Instálala para ver los archivos ZIM descargados",
     "columns": {
@@ -33,7 +33,7 @@
     "onlyOneWikipedia": "Solo se puede subir un archivo de Wikipedia a la vez"
   },
   "explorer": {
-    "headTitle": "Explorador de contenido | Project NOMAD",
+    "headTitle": "Explorador de contenido",
     "title": "Explorador de contenido",
     "subtitle": "Explora y descarga contenido para leer sin conexión.",
     "offline": "Sin conexión a internet. Es posible que no puedas descargar archivos.",
@@ -101,32 +101,6 @@
     "libraryAdded": "Biblioteca personalizada agregada.",
     "libraryAddFailed": "No se pudo agregar la biblioteca personalizada.",
     "libraryRemoved": "Biblioteca personalizada eliminada."
-  },
-  "creatorPacksPage": {
-    "headTitle": "Paquetes de creadores",
-    "title": "Paquetes de creadores",
-    "subtitle": "Instala colecciones de video de marca de creadores. Los paquetes se descargan en segundo plano y se reproducen sin conexión a través de Kiwix.",
-    "unavailable": "Los paquetes de creadores no están disponibles en esta versión."
-  },
-  "creatorPacks": {
-    "title": "Paquetes de creadores",
-    "subtitle": "Colecciones de video de marca de creadores, para ver sin conexión",
-    "none": "No hay paquetes de creadores disponibles.",
-    "installStarted": "Instalación iniciada: \"{{name}}\"",
-    "installError": "Se produjo un error al iniciar la instalación.",
-    "uninstalled": "Desinstalado: \"{{name}}\"",
-    "uninstallError": "Se produjo un error al desinstalar.",
-    "installTitle": "¿Instalar {{name}}?",
-    "installTitleFallback": "Instalar paquete de creador",
-    "updatePack": "Actualizar paquete",
-    "installPack": "Instalar paquete",
-    "installBody_one": "{{count}} video de {{creator}}, unos {{size}}. Se descargará en segundo plano y aparecerá en Kiwix cuando esté listo.",
-    "installBody_other": "{{count}} videos de {{creator}}, unos {{size}}. Se descargará en segundo plano y aparecerá en Kiwix cuando esté listo.",
-    "license": "Contenido con licencia: uso personal, no apto para redistribución. <licenseLink>Ver licencia</licenseLink>",
-    "uninstallTitle": "¿Desinstalar {{name}}?",
-    "uninstallTitleFallback": "Desinstalar paquete de creador",
-    "uninstallPack": "Desinstalar paquete",
-    "uninstallBody": "Esto elimina los videos descargados ({{size}}) de este NOMAD. Puedes volver a instalar el paquete cuando quieras."
   },
   "category": {
     "indexing": "(indexando)",

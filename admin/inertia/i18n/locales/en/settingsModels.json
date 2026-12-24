@@ -1,6 +1,6 @@
 {
   "models": {
-    "headTitle": "{{name}} Settings | Project NOMAD",
+    "headTitle": "{{name}} Settings",
     "intro": "Easily manage the {{name}}'s settings and installed models. We recommend starting with smaller models first to see how they perform on your system before moving on to larger ones.",
     "depsMissing": "{{name}}'s dependencies are not installed. Please install them to manage AI models.",
     "sections": {
@@ -132,7 +132,7 @@
   "apps": {
     "headTitle": "App Settings",
     "title": "Apps",
-    "description": "Manage the applications that are available in your Project NOMAD instance. Nightly update checks will automatically detect when new versions of these apps are available.",
+    "description": "Manage the applications that are available in your Alforja instance. Nightly update checks will automatically detect when new versions of these apps are available.",
     "checkUpdates": "Check for Updates",
     "columns": {
       "name": "Name",
@@ -157,7 +157,7 @@
     "installModal": {
       "title": "Install Service?",
       "confirm": "Install",
-      "body": "Are you sure you want to install {{name}}? This will start the service and make it available in your Project NOMAD instance. It may take some time to complete."
+      "body": "Are you sure you want to install {{name}}? This will start the service and make it available in your Alforja instance. It may take some time to complete."
     },
     "forceReinstall": {
       "title": "Force Reinstall?",

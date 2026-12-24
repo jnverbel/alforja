@@ -1,4 +1,4 @@
-//! Enciende NOMAD en orden y lo apaga en el orden contrario.
+//! Enciende Alforja en orden y la apaga en el orden contrario.
 
 use std::fs::{self, File};
 use std::net::{Ipv4Addr, TcpListener};
@@ -41,7 +41,7 @@ impl Claves {
                 .map_err(|e| format!("El archivo claves.json está dañado: {e}"));
         }
         if rutas.base("mysql").exists() {
-            return Err("Falta claves.json en «NOMAD Datos». Sin ese archivo no se puede abrir \
+            return Err("Falta claves.json en «Alforja Datos». Sin ese archivo no se puede abrir \
                         la base de datos; recupéralo de un respaldo."
                 .into());
         }
@@ -62,7 +62,7 @@ fn candado(rutas: &Rutas) -> Result<File, String> {
     let f = File::create(rutas.datos.join(".candado")).map_err(|e| e.to_string())?;
     // SAFETY: el descriptor es válido mientras exista `f`.
     if unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
-        return Err("NOMAD ya está abierto con estos datos.".into());
+        return Err("Alforja ya está abierta con estos datos.".into());
     }
     Ok(f)
 }
@@ -96,6 +96,14 @@ pub struct Nomad {
 impl Nomad {
     pub async fn encender(rutas: Rutas, avisar: impl Fn(&str)) -> Result<Self, String> {
         avisar("Preparando el disco");
+        if let Some(anterior) = rutas.datos_anteriores() {
+            // Con la app anterior abierta, moverle la carpeta la dañaría.
+            esperar_puertos_libres()
+                .await
+                .map_err(|e| format!("Si NOMAD está abierta, ciérrala y vuelve a intentar. {e}"))?;
+            fs::rename(&anterior, &rutas.datos)
+                .map_err(|e| format!("No se pudo renombrar «{}»: {e}", anterior.display()))?;
+        }
         fs::create_dir_all(&rutas.datos)
             .map_err(|e| format!("No se pudo escribir en «{}»: {e}", rutas.datos.display()))?;
         let candado = candado(&rutas)?;

@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { useRef, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import useDownloads, { useDownloadsProps } from '~/hooks/useDownloads'

@@ -1,3 +1,5 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
+import { IS_NATIVE } from '../utils/native_runtime.js'
 import { inject } from '@adonisjs/core'
 import logger from '@adonisjs/core/services/logger'
 import axios from 'axios'
@@ -203,6 +205,8 @@ export class AutoUpdateService {
    * so back-to-back calls while offline don't each block on the request timeout.
    */
   async fetchReleases(): Promise<GithubRelease[]> {
+    // Alforja.app no se actualiza con las versiones del proyecto original.
+    if (IS_NATIVE) return []
     const now = Date.now()
     const cached = AutoUpdateService.releasesCache
     if (cached && now - cached.at < RELEASES_CACHE_TTL_MS) {

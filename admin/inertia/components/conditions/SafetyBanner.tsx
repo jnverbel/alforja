@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { Trans, useTranslation } from 'react-i18next'
 

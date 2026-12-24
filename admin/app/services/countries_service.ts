@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { access, readFile, writeFile, mkdir } from 'fs/promises'
 import { join, resolve } from 'path'
 import { createHash } from 'crypto'
@@ -188,7 +189,7 @@ export class CountriesService {
     const key = `b${REGION_BUFFER_DEGREES}:${resolved.join(',')}`
     const hash = createHash('sha1').update(key).digest('hex').slice(0, 12)
 
-    // NOMAD.app borra su carpeta temporal al cerrar, y un mapa a medias necesita este archivo.
+    // Alforja.app borra su carpeta temporal al cerrar, y un mapa a medias necesita este archivo.
     const dir = IS_NATIVE
       ? join(STORAGE_ROOT, 'map-regions')
       : resolve(tmpdir(), 'nomad-pmtiles-regions')

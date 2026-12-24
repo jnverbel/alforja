@@ -1,9 +1,9 @@
 {
   "backToHome": "Back to Home",
   "debugInfo": "Debug Info",
-  "version": "Project NOMAD™ Command Center v{{version}}",
+  "version": "Alforja Command Center v{{version}}",
   "commandCenter": "Command Center",
-  "logoAlt": "Project NOMAD Logo",
+  "logoAlt": "Alforja Logo",
   "goToSettings": "Go to Settings",
   "remove": "Remove",
   "cancel": "Cancel",

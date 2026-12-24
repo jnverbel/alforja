@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { Fragment, useState, useEffect, useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Dialog, Transition } from '@headlessui/react'

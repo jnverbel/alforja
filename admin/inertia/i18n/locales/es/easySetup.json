@@ -8,7 +8,6 @@
     "apps": "Aplicaciones",
     "maps": "Mapas",
     "content": "Contenido",
-    "creatorPacks": "Paquetes de creadores",
     "ai": "IA",
     "review": "Resumen"
   },
@@ -41,7 +40,7 @@
     "poweredBy": "Con la tecnología de {{name}}"
   },
   "step1": {
-    "title": "¿Qué quieres que haga NOMAD?",
+    "title": "¿Qué quieres que haga Alforja?",
     "subtitle": "Elige las funciones que necesitas. Siempre podrás agregar más después.",
     "allInstalled": "¡Todas las funciones disponibles ya están instaladas!",
     "manageApps": "Gestionar aplicaciones",
@@ -68,11 +67,6 @@
     "additionalContentHint": "Colecciones seleccionadas para consultar sin conexión",
     "noContent": "No has elegido ninguna función que use contenido. Puedes saltarte este paso o volver atrás para elegir funciones que lo necesiten."
   },
-  "creatorPacks": {
-    "title": "Paquetes de creadores",
-    "subtitle": "Colecciones de video de marca de creadores, descargadas para verlas sin conexión en Kiwix.",
-    "empty": "Ahora mismo no hay paquetes de creadores disponibles."
-  },
   "ai": {
     "title": "Configura {{name}}",
     "subtitle": "Elige los modelos que quieres descargar y cómo debe tratar {{name}} el contenido nuevo.",
@@ -96,7 +90,6 @@
     "noSelectionsMessage": "No has elegido nada para instalar o descargar. Puedes volver atrás para elegir o volver a la página de inicio.",
     "capabilities": "Funciones que se instalarán",
     "mapCollections": "Colecciones de mapas que se descargarán ({{total}})",
-    "creatorPacks": "Paquetes de creadores que se instalarán ({{total}})",
     "contentCategories": "Categorías de contenido ({{total}})",
     "files_one": "({{count}} archivo)",
     "files_other": "({{count}} archivos)",
@@ -116,12 +109,9 @@
     "mapRegions_other": "{{count}} regiones de mapa",
     "categories_one": "{{count}} categoría de contenido",
     "categories_other": "{{count}} categorías de contenido",
-    "creatorPacks_one": "{{count}} paquete de creadores",
-    "creatorPacks_other": "{{count}} paquetes de creadores",
     "aiModels_one": "{{count}} modelo de IA",
     "aiModels_other": "{{count}} modelos de IA",
     "summary": "Seleccionado: {{capabilities}}, {{maps}}, {{categories}}, {{aiModels}}",
-    "summaryWithPacks": "Seleccionado: {{capabilities}}, {{maps}}, {{categories}}, {{packs}}, {{aiModels}}",
     "back": "Atrás",
     "next": "Siguiente",
     "cancel": "Cancelar e ir al inicio",

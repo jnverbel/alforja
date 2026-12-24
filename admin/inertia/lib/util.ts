@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { Notification } from "~/context/NotificationContext"
 import i18n from "~/i18n"
 

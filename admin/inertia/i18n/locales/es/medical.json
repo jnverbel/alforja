@@ -9,7 +9,7 @@
     "matches": "Las coincidencias por situación proceden del texto de las etiquetas, no de recomendaciones clínicas: pueden estar incompletas o incluir productos que no esperarías.",
     "followProduct": "Sigue siempre las indicaciones del <strong>producto concreto que tengas</strong>; las dosis y las advertencias varían de un producto a otro.",
     "emergency": "En caso de emergencia, o si los síntomas son graves, empeoran o tienes dudas, <strong>contacta con un profesional de la salud o llama a los servicios de emergencia</strong>.",
-    "source": "Los datos proceden de openFDA (FDA de EE. UU., dominio público). NOMAD no está afiliado a la FDA ni cuenta con su respaldo.",
+    "source": "Los datos proceden de openFDA (FDA de EE. UU., dominio público). Alforja no está afiliada a la FDA ni cuenta con su respaldo.",
     "continue": "Lo entiendo, continuar"
   },
   "resultRow": {
@@ -66,7 +66,7 @@
     "contraindications": "Contraindicaciones",
     "whenUsing": "Durante el uso",
     "stopUse": "Suspender el uso",
-    "footerSource": "<strong>Fuente:</strong> etiquetado de medicamentos de la Administración de Alimentos y Medicamentos de EE. UU. (FDA), a través de <strong>openFDA</strong> — dominio público (CC0 1.0). NOMAD no está afiliado a la FDA ni cuenta con su respaldo.",
+    "footerSource": "<strong>Fuente:</strong> etiquetado de medicamentos de la Administración de Alimentos y Medicamentos de EE. UU. (FDA), a través de <strong>openFDA</strong> — dominio público (CC0 1.0). Alforja no está afiliada a la FDA ni cuenta con su respaldo.",
     "footerNoRely": "No te bases en estos datos para tomar decisiones sobre atención médica. Aunque se hace todo lo posible por garantizar su exactitud, debes asumir que ningún resultado ha sido validado.",
     "lastRefreshed": "Última actualización: {{date}}"
   },
@@ -86,7 +86,7 @@
     "noResults": "Sin resultados para \"{{query}}\"",
     "selectAbove": "Selecciona fármacos arriba para comparar las advertencias de interacción de sus etiquetas.",
     "loading": "Cargando…",
-    "footer": "<strong>Fuente:</strong> etiquetado de medicamentos de la Administración de Alimentos y Medicamentos de EE. UU. (FDA), a través de <strong>openFDA</strong> — dominio público (CC0 1.0). NOMAD no está afiliado a la FDA ni cuenta con su respaldo. Los datos de las etiquetas se ofrecen tal cual; no te bases en ellos para tomar decisiones médicas.",
+    "footer": "<strong>Fuente:</strong> etiquetado de medicamentos de la Administración de Alimentos y Medicamentos de EE. UU. (FDA), a través de <strong>openFDA</strong> — dominio público (CC0 1.0). Alforja no está afiliada a la FDA ni cuenta con su respaldo. Los datos de las etiquetas se ofrecen tal cual; no te bases en ellos para tomar decisiones médicas.",
     "added": "Agregado",
     "add": "Agregar"
   },
@@ -156,7 +156,7 @@
     "updateData": "Actualizar datos de la FDA",
     "labelsInstalled": "{{formatted}} etiquetas de medicamentos instaladas. Al actualizar, se comprueba en openFDA si hay un conjunto de datos más reciente y se renueva la copia sin conexión.",
     "pageIntro": "Busca un medicamento por su nombre, o parte de un síntoma para encontrar opciones sin receta, todo a partir de las etiquetas de medicamentos de la FDA sin conexión.",
-    "footer": "<strong>Fuente:</strong> etiquetado de medicamentos de la Administración de Alimentos y Medicamentos de EE. UU. (FDA), a través de <strong>openFDA</strong> — dominio público (CC0 1.0). NOMAD no está afiliado a la FDA ni cuenta con su respaldo. Los datos de las etiquetas y las coincidencias por situación se basan únicamente en el texto de las etiquetas; no te bases en ellos para tomar decisiones médicas.",
+    "footer": "<strong>Fuente:</strong> etiquetado de medicamentos de la Administración de Alimentos y Medicamentos de EE. UU. (FDA), a través de <strong>openFDA</strong> — dominio público (CC0 1.0). Alforja no está afiliada a la FDA ni cuenta con su respaldo. Los datos de las etiquetas y las coincidencias por situación se basan únicamente en el texto de las etiquetas; no te bases en ellos para tomar decisiones médicas.",
     "selfCare": "Autocuidado",
     "herb": "Hierba",
     "source": "Fuente: {{source}}",
@@ -176,7 +176,7 @@
     "remedies_one": "{{count}} remedio",
     "remedies_other": "{{count}} remedios",
     "sources": "Fuentes: «Herbs at a Glance» del NCCIH (NIH) y guías de salud del Gobierno de EE. UU. (CDC, MedlinePlus/NLM, FDA). Dominio público (obras del Gobierno de EE. UU.).",
-    "footerSource": "<strong>Fuente:</strong> etiquetado de medicamentos de la Administración de Alimentos y Medicamentos de EE. UU. (FDA), a través de <strong>openFDA</strong> — dominio público (CC0 1.0). NOMAD no está afiliado a la FDA ni cuenta con su respaldo.",
+    "footerSource": "<strong>Fuente:</strong> etiquetado de medicamentos de la Administración de Alimentos y Medicamentos de EE. UU. (FDA), a través de <strong>openFDA</strong> — dominio público (CC0 1.0). Alforja no está afiliada a la FDA ni cuenta con su respaldo.",
     "footerMatches": "Las coincidencias se basan en el texto de las indicaciones de las etiquetas de la FDA, no son recomendaciones médicas. No te bases en estos datos para tomar decisiones sobre atención médica.",
     "selfCare": "Autocuidado",
     "herb": "Hierba",

@@ -206,22 +206,12 @@
     "loading": "Loading…",
     "none": "No log output."
   },
-  "creatorPack": {
-    "selected": "Selected",
-    "downloading": "Downloading",
-    "installed": "Installed",
-    "install": "Install",
-    "videos_one": "{{count}} video",
-    "videos_other": "{{count}} videos",
-    "updateAvailable": "Update available",
-    "uninstall": "Uninstall pack"
-  },
   "linkTile": {
     "editTitle": "Edit Link",
     "addTitle": "Add a Link",
     "save": "Save",
     "addLink": "Add Link",
-    "intro": "Add a shortcut to something you already run, on this machine or anywhere else on your network. NOMAD does not manage it, it just puts a button on your dashboard.",
+    "intro": "Add a shortcut to something you already run, on this machine or anywhere else on your network. Alforja does not manage it, it just puts a button on your dashboard.",
     "name": "Name",
     "namePlaceholder": "Living room NAS",
     "url": "URL",
@@ -233,7 +223,7 @@
     "descriptionPlaceholder": "Photos and backups",
     "icon": "Icon",
     "color": "Color",
-    "colorHint": "Links stay outlined rather than filled whichever color you pick, so they are distinguishable from apps NOMAD manages.",
+    "colorHint": "Links stay outlined rather than filled whichever color you pick, so they are distinguishable from apps Alforja manages.",
     "colors": {
       "green": "Green",
       "olive": "Olive",
@@ -251,10 +241,9 @@
     "title": "What's new in v{{version}}",
     "seeNotes": "See release notes",
     "highlights": {
-      "creatorPacks": "Creator Packs - install curated video packs from your favorite creators and watch them fully offline.",
       "medicationReference": "Medication Reference - offline FDA drug-label lookup for quick, reliable medication information.",
       "benchmarkV2": "Benchmark Score v2 - a rebuilt scoring model, with live telemetry while the test runs and your score revealed at the end.",
-      "nomadMd": "NOMAD.md - give your AI assistant standing instructions it follows in every conversation.",
+      "nomadMd": "ALFORJA.md - give your AI assistant standing instructions it follows in every conversation.",
       "kbCollections": "Knowledge Base collections - group what the assistant searches by subject, so answers stay on topic."
     }
   },

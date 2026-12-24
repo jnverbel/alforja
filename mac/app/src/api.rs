@@ -36,7 +36,7 @@ pub fn servir(motor: Motor) -> std::io::Result<()> {
     let rutas = axum::Router::new()
         .route("/_ping", get(|| async { "OK" }))
         .route("/info", get(info))
-        .route("/version", get(|| async { Json(json!({ "Version": "NOMAD", "ApiVersion": "1.47" })) }))
+        .route("/version", get(|| async { Json(json!({ "Version": "Alforja", "ApiVersion": "1.47" })) }))
         .route("/containers/json", get(listar))
         .route("/containers/create", post(crear))
         .route("/containers/{id}/json", get(ver))
@@ -81,7 +81,7 @@ async fn info(State(m): State<Motor>) -> Json<Value> {
         "MemTotal": dato("hw.memsize").parse::<u64>().unwrap_or(0),
         "Runtimes": {},
         "LoggingDriver": "json-file",
-        "ServerVersion": "NOMAD",
+        "ServerVersion": "Alforja",
         "DockerRootDir": m.rutas.datos,
         "Containers": lista.len(),
         "ContainersRunning": lista.iter().filter(|(_, e)| e.pid.is_some()).count(),
@@ -303,7 +303,7 @@ async fn traer(Query(q): Parametros) -> Result<String, Falla> {
         None => base,
     };
     match programa_de(&imagen) {
-        Some(_) => Ok(json!({ "status": "Incluida en NOMAD" }).to_string() + "\n"),
+        Some(_) => Ok(json!({ "status": "Incluida en Alforja" }).to_string() + "\n"),
         None => Err(Falla::NoExiste(format!("{imagen} no está disponible en la versión para Mac"))),
     }
 }

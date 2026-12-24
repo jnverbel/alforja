@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { router, usePage } from '@inertiajs/react'
@@ -18,7 +19,7 @@ import Alert from '~/components/Alert'
 const WHATS_NEW = {
   version: '1.34',
   // Highlight texts live in apps.whatsNew.highlights.<id> (every language); replace them when bumping `version`.
-  highlights: ['creatorPacks', 'medicationReference', 'benchmarkV2', 'nomadMd', 'kbCollections'],
+  highlights: ['medicationReference', 'benchmarkV2', 'nomadMd', 'kbCollections'],
 }
 
 /** Extract the major.minor line (e.g. "1.34.2" -> "1.34"). Returns null for

@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import * as assert from 'node:assert/strict'
 import { test } from 'node:test'
 

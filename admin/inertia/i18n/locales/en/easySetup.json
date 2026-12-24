@@ -8,7 +8,6 @@
     "apps": "Apps",
     "maps": "Maps",
     "content": "Content",
-    "creatorPacks": "Creator Packs",
     "ai": "AI",
     "review": "Review"
   },
@@ -41,7 +40,7 @@
     "poweredBy": "Powered by {{name}}"
   },
   "step1": {
-    "title": "What do you want NOMAD to do?",
+    "title": "What do you want Alforja to do?",
     "subtitle": "Select the capabilities you need. You can always add more later.",
     "allInstalled": "All available capabilities are already installed!",
     "manageApps": "Manage Apps",
@@ -68,11 +67,6 @@
     "additionalContentHint": "Curated collections for offline reference",
     "noContent": "No content-based capabilities selected. You can skip this step or go back to select capabilities that require content."
   },
-  "creatorPacks": {
-    "title": "Stock Creator Packs",
-    "subtitle": "Branded video collections from creators, downloaded for offline viewing in Kiwix.",
-    "empty": "No creator packs available right now."
-  },
   "ai": {
     "title": "Configure {{name}}",
     "subtitle": "Choose models to download and set how {{name}} handles new content.",
@@ -96,7 +90,6 @@
     "noSelectionsMessage": "You haven't selected anything to install or download. You can go back to make selections or go back to the home page.",
     "capabilities": "Capabilities to Install",
     "mapCollections": "Map Collections to Download ({{total}})",
-    "creatorPacks": "Creator Packs to Install ({{total}})",
     "contentCategories": "Content Categories ({{total}})",
     "files_one": "({{count}} file)",
     "files_other": "({{count}} files)",
@@ -116,12 +109,9 @@
     "mapRegions_other": "{{count}} map regions",
     "categories_one": "{{count}} content category",
     "categories_other": "{{count}} content categories",
-    "creatorPacks_one": "{{count}} creator pack",
-    "creatorPacks_other": "{{count}} creator packs",
     "aiModels_one": "{{count}} AI model",
     "aiModels_other": "{{count}} AI models",
     "summary": "{{capabilities}}, {{maps}}, {{categories}}, {{aiModels}} selected",
-    "summaryWithPacks": "{{capabilities}}, {{maps}}, {{categories}}, {{packs}}, {{aiModels}} selected",
     "back": "Back",
     "next": "Next",
     "cancel": "Cancel & Go to Home",

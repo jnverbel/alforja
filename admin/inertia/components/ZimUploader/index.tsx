@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import Uppy from '@uppy/core'
 import Dashboard from '@uppy/react/dashboard'
 import XHRUpload from '@uppy/xhr-upload'

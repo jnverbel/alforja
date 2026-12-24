@@ -65,7 +65,7 @@ pub fn abrir() {
 fn crear_ventana(app: &AppHandle, nombre: &str, url: WebviewUrl) -> tauri::Result<()> {
     let (para_navegar, para_abrir) = (app.clone(), app.clone());
     WebviewWindowBuilder::new(app, nombre, url)
-        .title("NOMAD")
+        .title("Alforja")
         .inner_size(1280.0, 860.0)
         .min_inner_size(400.0, 600.0)
         .on_navigation(move |url| navegar(&para_navegar, url))
@@ -101,7 +101,7 @@ fn navegar(app: &AppHandle, url: &Url) -> bool {
     match url.scheme() {
         "tauri" | "about" | "blob" | "data" => true,
         // Botones de la pantalla de inicio.
-        "nomad" => {
+        "alforja" => {
             match url.host_str() {
                 Some("registros") => mostrar_datos(),
                 Some("salir") => cerrar(app),
@@ -212,16 +212,16 @@ fn crear_menu(app: &AppHandle) -> tauri::Result<()> {
         let o = MenuItemBuilder::with_id(id, texto);
         if atajo.is_empty() { o.build(app) } else { o.accelerator(atajo).build(app) }
     };
-    let nomad = SubmenuBuilder::new(app, "NOMAD")
-        .about_with_text("Acerca de NOMAD", Some(AboutMetadata::default()))
+    let nomad = SubmenuBuilder::new(app, "Alforja")
+        .about_with_text("Acerca de Alforja", Some(AboutMetadata::default()))
         .separator()
         .item(&opcion("navegador", "Abrir en el navegador", "")?)
         .item(&opcion("datos", "Mostrar la carpeta de datos", "")?)
         .separator()
-        .hide_with_text("Ocultar NOMAD")
+        .hide_with_text("Ocultar Alforja")
         .hide_others_with_text("Ocultar otras")
         .separator()
-        .item(&opcion("salir", "Salir de NOMAD", "Cmd+Q")?)
+        .item(&opcion("salir", "Salir de Alforja", "Cmd+Q")?)
         .build()?;
     let edicion = SubmenuBuilder::new(app, "Edición")
         .undo_with_text("Deshacer")

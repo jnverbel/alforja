@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import type { TFunction } from 'i18next'
 import type { ModelVisionCapability } from '../../types/ollama.js'
 
@@ -9,7 +10,7 @@ const ENGLISH = {
   unsupported:
     'This model cannot use images. Choose a model marked “Supports images” in Models & Settings.',
   unknown:
-    'NOMAD cannot confirm whether this model accepts images. You can try an image, but the request will fail if the model is text-only.',
+    'Alforja cannot confirm whether this model accepts images. You can try an image, but the request will fail if the model is text-only.',
 }
 
 export function visionAttachmentGuidance(capability: ModelVisionCapability, t?: TFunction): string {

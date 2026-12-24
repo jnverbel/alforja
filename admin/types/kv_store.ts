@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 
 export const KV_STORE_SCHEMA = {
   'chat.suggestionsEnabled':    'boolean',

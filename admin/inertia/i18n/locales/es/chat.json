@@ -56,7 +56,7 @@
     "ariaLabel": "Conversaciones de chat",
     "newChat": "Nuevo chat",
     "noChats": "No hay chats anteriores",
-    "logoAlt": "Logotipo de Project NOMAD",
+    "logoAlt": "Logotipo de Alforja",
     "openFullChat": "Abrir chat completo",
     "backToHome": "Volver al inicio",
     "modelsSettings": "Modelos y ajustes",
@@ -69,6 +69,6 @@
   "vision": {
     "temporary": "Las imágenes solo se envían con esta petición. No se guardan y desaparecerán cuando las envíes o recargues la página.",
     "unsupported": "Este modelo no puede usar imágenes. Elige un modelo marcado como «Admite imágenes» en Modelos y ajustes.",
-    "unknown": "NOMAD no puede confirmar si este modelo acepta imágenes. Puedes probar con una imagen, pero la petición fallará si el modelo solo admite texto."
+    "unknown": "Alforja no puede confirmar si este modelo acepta imágenes. Puedes probar con una imagen, pero la petición fallará si el modelo solo admite texto."
   }
 }

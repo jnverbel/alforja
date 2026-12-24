@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { IS_NATIVE } from '../utils/native_runtime.js'
 import { Job } from 'bullmq'
 import { QueueService } from '#services/queue_service'
@@ -19,7 +20,7 @@ export class CheckServiceUpdatesJob {
   }
 
   async handle(_job: Job) {
-    // En NOMAD.app los programas vienen dentro de la app y se actualizan con ella.
+    // En Alforja.app los programas vienen dentro de la app y se actualizan con ella.
     if (IS_NATIVE) return { updatesFound: 0 }
 
     logger.info('[CheckServiceUpdatesJob] Checking for service updates...')

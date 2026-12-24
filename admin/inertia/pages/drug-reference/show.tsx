@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { Head, Link } from '@inertiajs/react'
 import { Trans, useTranslation } from 'react-i18next'
 import AppLayout from '~/layouts/AppLayout'

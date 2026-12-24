@@ -4,11 +4,11 @@
   :root { color-scheme: light; --verde: #424420; --arena: #f7eedc; --borde: #d4d4c8; }
   #kiwixfooter, #feedLink, a:has(> #uiLanguageSelectorButton), #searchButton { display: none !important; }
   body { background: var(--arena); font-family: system-ui, sans-serif; }
-  .nomad { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 2px solid var(--verde); }
-  .nomad a { display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 9px 16px; border: 2px solid var(--verde); border-radius: 8px; color: var(--verde); font-size: 16px; font-weight: 600; text-decoration: none; }
-  .nomad a:hover { background: var(--verde); color: #fff; }
-  .nomad h1 { margin: 0; color: var(--verde); font: 700 24px/1.2 system-ui, sans-serif; text-align: center; }
-  .nomad a:focus-visible, .kiwixSearch:focus-visible, .kiwixNav__kiwixFilter:focus-visible { outline: 3px solid #c85815; outline-offset: 2px; }
+  .cabecera { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 2px solid var(--verde); }
+  .cabecera a { display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 9px 16px; border: 2px solid var(--verde); border-radius: 8px; color: var(--verde); font-size: 16px; font-weight: 600; text-decoration: none; }
+  .cabecera a:hover { background: var(--verde); color: #fff; }
+  .cabecera h1 { margin: 0; color: var(--verde); font: 700 24px/1.2 system-ui, sans-serif; text-align: center; }
+  .cabecera a:focus-visible, .kiwixSearch:focus-visible, .kiwixNav__kiwixFilter:focus-visible { outline: 3px solid #c85815; outline-offset: 2px; }
   .kiwixNav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; box-sizing: border-box; padding: 16px 20px; background: var(--arena); }
   .kiwixNav__filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
   .kiwixNav__select, .kiwixNav__kiwixFilter { width: 220px; height: 44px; border-radius: 8px; box-sizing: border-box; background: #fff; }
@@ -28,8 +28,8 @@
   .book__tags, .tag__link { color: #5a5c3a; font: 14px system-ui, sans-serif; }
   .fadeOut { background: linear-gradient(transparent, var(--arena)); }
   @media (max-width: 590px) {
-    .nomad { grid-template-columns: auto 1fr; }
-    .nomad h1 { font-size: 20px; text-align: right; }
+    .cabecera { grid-template-columns: auto 1fr; }
+    .cabecera h1 { font-size: 20px; text-align: right; }
     .kiwixNav__SearchForm, .kiwixNav__filters, .kiwixSearch, .kiwixNav__select, .kiwixNav__kiwixFilter { width: 100%; }
   }
 </style>
@@ -52,7 +52,7 @@
     document.title = titulo
     document.body.insertAdjacentHTML(
       'afterbegin',
-      `<header class="nomad"><a href="http://127.0.0.1:48080/home">
+      `<header class="cabecera"><a href="http://127.0.0.1:48080/home">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></svg>
         ${espanol ? 'Volver al inicio' : 'Back to home'}</a><h1>${titulo}</h1></header>`
     )

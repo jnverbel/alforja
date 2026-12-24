@@ -6,7 +6,7 @@
     "baseAssetsMissing": "Los recursos del mapa base no están instalados. Descárgalos primero para activar los mapas.",
     "downloadBaseAssets": "Descargar recursos base",
     "worldBasemapMissingTitle": "Mapa base mundial sin descargar",
-    "worldBasemapMissingMessage": "El mapa base mundial de zoom bajo (~15 MB) aún no se ha descargado, así que el mapa aparece en blanco fuera de las regiones que hayas descargado. Conecta este NOMAD a internet y descárgalo una vez para usarlo sin conexión.",
+    "worldBasemapMissingMessage": "El mapa base mundial de zoom bajo (~15 MB) aún no se ha descargado, así que el mapa aparece en blanco fuera de las regiones que hayas descargado. Conecta esta Alforja a internet y descárgalo una vez para usarlo sin conexión.",
     "downloadBaseMap": "Descargar mapa base",
     "globalInstalledTitle": "Mapa global instalado",
     "globalInstalledMessage": "Tu mapa global (compilación {{date}}, {{size}}) está guardado en local y listo para usar sin conexión.",
@@ -45,7 +45,7 @@
   },
   "notifications": {
     "baseMapDownloaded": "Mapa base descargado correctamente.",
-    "baseMapFailed": "No se pudo descargar el mapa base. Conecta este NOMAD a internet e inténtalo de nuevo.",
+    "baseMapFailed": "No se pudo descargar el mapa base. Conecta esta Alforja a internet e inténtalo de nuevo.",
     "globalQueued": "La descarga del mapa global está en cola. Es un archivo grande (~125 GB) y puede tardar bastante.",
     "globalFailed": "No se pudo iniciar la descarga del mapa global. Inténtalo de nuevo.",
     "baseAssetsDownloaded": "Recursos del mapa base descargados correctamente.",

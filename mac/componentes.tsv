@@ -7,3 +7,7 @@ qdrant	qdrant.tgz	c8590a9b3ec576d7c72e92bbcec449224f880389a5dc470e28b921d6379efa
 ollama	ollama.tgz	342db03df80bb9db84ff64246031bd5f70c09b59ff52fa5cc9aaae3476cc4a9d	https://github.com/ollama/ollama/releases/download/v0.33.3/ollama-darwin.tgz
 pmtiles	pmtiles.zip	a2aecc1228f4afee924fe1f396e08b39416c22399662baf52c31ac94f276416b	https://github.com/protomaps/go-pmtiles/releases/download/v1.30.2/go-pmtiles-1.30.2_Darwin_arm64.zip
 mapas	mapas.tar.gz	93181e170120fbb32d00ee1cd00c2f79a9c771e29573023bac54f512f80be370	https://github.com/Crosstalk-Solutions/project-nomad-maps/raw/5b444051914fbf4960be2e64c0fb11f507db7efd/base-assets.tar.gz
+licencia-kiwix	licencia-kiwix.txt	fc82ca8b6fdb18d4e3e85cfd8ab58d1bcd3f1b29abe782895abd91d64763f8e7	https://raw.githubusercontent.com/kiwix/kiwix-tools/3.8.1/COPYING
+licencia-qdrant	licencia-qdrant.txt	c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4	https://raw.githubusercontent.com/qdrant/qdrant/v1.16.3/LICENSE
+licencia-pmtiles	licencia-pmtiles.txt	9500fb7d824af20acfb30e32e8350d98ba60525610a91008e91fd83e16da7bb5	https://raw.githubusercontent.com/protomaps/go-pmtiles/v1.30.2/LICENSE
+licencia-ollama	licencia-ollama.txt	5934ed2ce0d15154bcdb9c85203210abac0da4314af34081e36df4599f90b226	https://raw.githubusercontent.com/ollama/ollama/v0.33.3/LICENSE

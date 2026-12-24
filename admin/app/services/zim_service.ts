@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { readFile } from 'node:fs/promises'
 import { IS_NATIVE } from '../utils/native_runtime.js'
 import {
@@ -847,7 +848,7 @@ export class ZimService {
         .get(WIKIPEDIA_OPTIONS_URL)
         .then((response) => response.data)
         .catch(async (error) => {
-          // NOMAD.app trae la lista de su versión para cuando no hay internet.
+          // Alforja.app trae la lista de su versión para cuando no hay internet.
           if (!IS_NATIVE) throw error
           return JSON.parse(await readFile(join(process.cwd(), 'collections/wikipedia.json'), 'utf8'))
         })

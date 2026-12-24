@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import classNames from '~/lib/classNames'
 import StyledButton from '../StyledButton'
 import { Link, router } from '@inertiajs/react'
@@ -129,7 +130,7 @@ export default function ChatSidebar({
       <div className="p-4 flex flex-col items-center justify-center gap-y-2">
         <Link href="/home" aria-label={t('chat.sidebar.backToHome')} className="mb-6">
           <img
-            src="/nomad-primary.svg"
+            src="/alforja.svg"
             alt={t('chat.sidebar.logoAlt')}
             className="h-28 w-28 object-contain"
           />
@@ -179,7 +180,7 @@ export default function ChatSidebar({
           size="sm"
           fullWidth
         >
-          NOMAD.md
+          ALFORJA.md
         </StyledButton>
         {sessions.length > 0 && (
           <StyledButton

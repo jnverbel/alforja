@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import {
   IconAdjustments,
   IconArrowBigUpLines,
@@ -9,7 +10,6 @@ import {
   IconGavel,
   IconHeart,
   IconMapRoute,
-  IconMovie,
   IconSettings,
   IconWand,
   IconZoom
@@ -19,7 +19,6 @@ import { useTranslation } from 'react-i18next'
 import StyledSidebar from '~/components/StyledSidebar'
 import { getServiceLink } from '~/lib/navigation'
 import useServiceInstalledStatus from '~/hooks/useServiceInstalledStatus'
-import useCreatorPacks from '~/hooks/useCreatorPacks'
 import { useSystemSetting } from '~/hooks/useSystemSetting'
 import { SERVICE_NAMES } from '../../constants/service_names'
 
@@ -27,9 +26,6 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
   const { t } = useTranslation()
   const aiAssistantName = useAiAssistantName()
   const aiAssistantInstallStatus = useServiceInstalledStatus(SERVICE_NAMES.OLLAMA)
-  // Only show the Creator Packs entry on builds that can actually install packs
-  // (release-injected key present) — a fork built from source has no key.
-  const { configured: creatorPacksConfigured } = useCreatorPacks()
   // Dozzle is a management-compose container rather than a `services` row, so the
   // per-app custom_url override has nothing to attach to. Fall back to the override
   // set in Advanced settings so the link works behind a reverse proxy / local DNS.
@@ -41,7 +37,6 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
     { name: t('settingsNav.benchmark'), href: '/settings/benchmark', icon: IconChartBar, current: false },
     { name: t('settingsNav.contentExplorer'), href: '/settings/zim/remote-explorer', icon: IconZoom, current: false },
     { name: t('settingsNav.contentManager'), href: '/settings/zim', icon: IconFolder, current: false },
-    ...(creatorPacksConfigured ? [{ name: t('settingsNav.creatorPacks'), href: '/settings/creator-packs', icon: IconMovie, current: false }] : []),
     { name: t('settingsNav.mapsManager'), href: '/settings/maps', icon: IconMapRoute, current: false },
     {
       name: t('settingsNav.serviceLogs'),

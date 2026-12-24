@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { SystemService } from '#services/system_service'
 import { FullContentService } from '#services/full_content_service'
 import { DrugReferenceService } from '#services/drug_reference_service'

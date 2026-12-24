@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import logger from '@adonisjs/core/services/logger'
 import { DOCKER_SOCKET_PATH } from '../app/utils/native_runtime.js'
 import type { ApplicationService } from '@adonisjs/core/types'

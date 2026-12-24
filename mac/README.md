@@ -1,17 +1,17 @@
-# NOMAD para Mac
+# Alforja para Mac
 
-`NOMAD.app` reúne el panel, la biblioteca, los mapas, el asistente de IA y sus bases de datos en una sola app para Macs con chip Apple. No usa Docker ni instala nada en el Mac, y funciona desde un disco externo.
+`Alforja.app` reúne el panel, la biblioteca, los mapas, el asistente de IA y sus bases de datos en una sola app para Macs con chip Apple. No usa Docker ni instala nada en el Mac, y funciona desde un disco externo.
 
 ## Usarla
 
 - El disco debe tener formato **APFS** (se cambia con Utilidad de Discos, que lo borra). Un SSD se nota mucho frente a un disco mecánico.
 - macOS 15 o posterior, con chip Apple.
-- La app se copia al disco y se abre desde ahí. Al lado crea la carpeta **`NOMAD Datos`**.
+- La app se copia al disco y se abre desde ahí. Al lado crea la carpeta **`Alforja Datos`**.
 - Al cerrar la ventana se apaga todo. Hay que cerrarla antes de expulsar el disco.
 
 Internet solo hace falta para descargar o actualizar contenido. Lo descargado se usa sin conexión.
 
-### Qué hay en `NOMAD Datos`
+### Qué hay en `Alforja Datos`
 
 | Carpeta o archivo | Contenido |
 |---|---|
@@ -34,9 +34,18 @@ cd admin && npm ci && cd ..
 bash mac/construir.sh .salidas/construccion
 ```
 
-La app queda en `.salidas/construccion/NOMAD.app`. Un segundo argumento la deja en otra carpeta, por ejemplo la del disco externo; la carpeta `NOMAD Datos` que haya allí no se toca.
+La app queda en `.salidas/construccion/Alforja.app`. Un segundo argumento la deja en otra carpeta, por ejemplo la del disco externo; la carpeta `Alforja Datos` que haya allí no se toca.
 
-Por defecto lleva una firma local, que solo sirve en el Mac donde se construyó. Para repartirla hace falta un certificado «Developer ID Application» y la revisión automática de Apple.
+Por defecto lleva una firma local, que solo sirve en el Mac donde se construyó. Para repartirla se firma con un certificado «Developer ID Application» y se envía a la revisión automática de Apple:
+
+```bash
+FIRMA="Developer ID Application: Inversiones Nupa SAS (55XM4DF5F6)" bash mac/construir.sh .salidas/construccion
+ditto -c -k --keepParent .salidas/construccion/Alforja.app .salidas/envio.zip
+xcrun notarytool submit .salidas/envio.zip --key <clave.p8> --key-id <id> --issuer <emisor> --wait
+xcrun stapler staple .salidas/construccion/Alforja.app
+```
+
+El último paso guarda la aprobación dentro de la app, para que abra también sin internet.
 
 ## Pruebas
 
@@ -47,10 +56,10 @@ cd mac/app && cargo test
 Para usarla sin ventana, desde el navegador o en una prueba:
 
 ```bash
-NOMAD.app/Contents/MacOS/NOMAD --sin-ventana
+Alforja.app/Contents/MacOS/Alforja --sin-ventana
 ```
 
-`NOMAD_DATOS` cambia la carpeta de datos y `NOMAD_RECURSOS` la de los programas incluidos.
+`ALFORJA_DATOS` cambia la carpeta de datos y `ALFORJA_RECURSOS` la de los programas incluidos.
 
 ## Cómo funciona
 
@@ -63,10 +72,10 @@ NOMAD.app/Contents/MacOS/NOMAD --sin-ventana
 
 ## Contenido completo
 
-Cuando los datos de NOMAD están en un disco externo, el inicio muestra **Descargar todo**: Wikipedia completa en español con imágenes, un modelo de IA más capaz y el mapa detallado de Colombia. La lista y los tamaños están en `admin/constants/full_content.ts`.
+Cuando los datos de Alforja están en un disco externo, el inicio muestra **Descargar todo**: Wikipedia completa en español con imágenes, un modelo de IA más capaz y el mapa detallado de Colombia. La lista y los tamaños están en `admin/constants/full_content.ts`.
 
 - Antes de empezar revisa que haya conexión y espacio. Conviene tener 100 GB libres: al actualizar Wikipedia, la versión nueva se baja completa antes de borrar la anterior.
-- Si se cierra NOMAD a mitad, continúa al volver a abrirlo. Wikipedia y el modelo siguen desde donde iban; el mapa empieza de nuevo.
+- Si se cierra Alforja a mitad, continúa al volver a abrirla. Wikipedia y el modelo siguen desde donde iban; el mapa empieza de nuevo.
 - **Buscar versiones nuevas** revisa Wikipedia. El mapa se ofrece de nuevo a los 180 días.
 - La Wikipedia completa queda para leer y buscar, pero no se prepara sola para la IA, porque tomaría mucho tiempo. Se puede pedir desde la base de conocimiento.
 
@@ -75,4 +84,4 @@ Cuando los datos de NOMAD están en un disco externo, el inicio muestra **Descar
 - Solo están la biblioteca, los mapas y el asistente de IA. Las demás aplicaciones del catálogo original existen solo para Docker.
 - Los PDF escaneados no se pueden leer en la base de conocimiento, y las imágenes necesitan internet. Los PDF con texto sí funcionan.
 - La prueba de rendimiento del panel necesita Docker.
-- La app no se actualiza sola: se reemplaza `NOMAD.app` por la nueva, con la app cerrada.
+- La app no se actualiza sola: se reemplaza `Alforja.app` por la nueva, con la app cerrada.

@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import KVStore from '#models/kv_store'
 import { BenchmarkService } from '#services/benchmark_service'
 import { ContextWindowService } from '#services/context_window_service'
@@ -139,10 +140,6 @@ export default class SettingsController {
 
   async zimRemote({ inertia }: HttpContext) {
     return inertia.render('settings/zim/remote-explorer')
-  }
-
-  async creatorPacks({ inertia }: HttpContext) {
-    return inertia.render('settings/creator-packs')
   }
 
   async benchmark({ inertia }: HttpContext) {

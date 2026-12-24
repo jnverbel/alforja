@@ -1,5 +1,5 @@
 #!/bin/bash
-# Descarga y prepara los programas que van dentro de NOMAD.app (Mac con chip Apple).
+# Descarga y prepara los programas que van dentro de Alforja.app (Mac con chip Apple).
 # Uso: bash mac/componentes.sh CARPETA_DE_CONSTRUCCION
 # Cada archivo se compara con la huella de componentes.tsv antes de abrirlo.
 set -euo pipefail
@@ -15,7 +15,7 @@ bajar() {
     rm "$D/$archivo"
   fi
   if [ ! -f "$D/$archivo" ]; then
-    curl -fsSL --retry 2 -o "$D/$archivo.parcial" "$url"
+    curl -fsSL -C - --retry 5 --retry-all-errors --connect-timeout 20 --speed-limit 1000 --speed-time 30 -o "$D/$archivo.parcial" "$url"
     mv "$D/$archivo.parcial" "$D/$archivo"
   fi
   [ "$(shasum -a 256 "$D/$archivo" | cut -d' ' -f1)" = "$huella" ] || {
@@ -35,6 +35,7 @@ abrir() { # nombre archivo argumentos-de-tar...
 }
 
 abrir node node.tgz --strip-components 2 '*/bin/node'
+tar -xf "$D/node.tgz" -C "$O/node" --strip-components 1 '*/LICENSE'
 abrir mysql mysql.tgz --strip-components 1 --exclude '*/lib/plugin/*' --exclude '*debug*' \
   '*/bin/mysqld' '*/bin/mysqladmin' '*/bin/mysqldump' '*/bin/mysql' '*/bin/*.dylib' '*/lib/*.dylib' '*/share/*' '*/LICENSE'
 rm -f "$O"/mysql/lib/libmysqlclient*
@@ -42,6 +43,8 @@ abrir kiwix kiwix.tgz --strip-components 1
 abrir qdrant qdrant.tgz
 abrir ollama ollama.tgz
 abrir pmtiles pmtiles.zip
+# Las descargas de estos cuatro no traen su licencia, y hay que entregarla con la app.
+for p in kiwix qdrant pmtiles ollama; do cp "$D/licencia-$p.txt" "$O/$p/LICENSE"; done
 
 HUELLA_VALKEY="$(shasum -a 256 "$D/valkey.tgz" | cut -d' ' -f1)"
 if [ "$(cat "$O/valkey/HUELLA" 2>/dev/null)" != "$HUELLA_VALKEY" ]; then
@@ -64,7 +67,7 @@ curl -fsS --retry 20 --retry-delay 1 --retry-connrefused "http://127.0.0.1:$PUER
   | awk -v pieza="$AQUI/biblioteca.html" '/<\/head>/ { while ((getline l < pieza) > 0) print l } { print }' \
   > "$O/kiwix/portada.html" || true
 kill $KIWIX; rm "$C/vacia.xml"
-grep -q 'class="nomad"' "$O/kiwix/portada.html" || { echo "Error: no se generó la portada de la biblioteca" >&2; exit 1; }
+grep -q 'class="cabecera"' "$O/kiwix/portada.html" || { echo "Error: no se generó la portada de la biblioteca" >&2; exit 1; }
 
 # Mapa del mundo de baja resolución, el mismo que descarga el panel.
 M="$C/semilla/maps"

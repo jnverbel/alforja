@@ -1,9 +1,9 @@
 {
   "backToHome": "Volver al inicio",
   "debugInfo": "Info de depuración",
-  "version": "Project NOMAD™ Centro de Mando v{{version}}",
+  "version": "Centro de Mando de Alforja v{{version}}",
   "commandCenter": "Centro de Mando",
-  "logoAlt": "Logotipo de Project NOMAD",
+  "logoAlt": "Logotipo de Alforja",
   "goToSettings": "Ir a Ajustes",
   "remove": "Quitar",
   "cancel": "Cancelar",

@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { KVStoreKey } from "../types/kv_store.js";
 
 export const SETTINGS_KEYS: KVStoreKey[] = [

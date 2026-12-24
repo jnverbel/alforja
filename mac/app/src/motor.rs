@@ -107,7 +107,7 @@ impl Motor {
     }
 
     /// Enciende lo que estaba encendido la última vez. Una aplicación que falle no impide
-    /// abrir NOMAD: queda apagada y el panel lo muestra.
+    /// abrir Alforja: queda apagada y el panel lo muestra.
     pub async fn encender_pendientes(&self) {
         let ids: Vec<String> = {
             let i = self.interno.lock().await;
@@ -168,7 +168,7 @@ impl Motor {
     pub async fn iniciar(&self, referencia: &str) -> Resultado<()> {
         let mut i = self.interno.lock().await;
         if i.cerrando {
-            return Err(Falla::Conflicto("NOMAD se está cerrando".into()));
+            return Err(Falla::Conflicto("Alforja se está cerrando".into()));
         }
         let c = buscar(&i, referencia)?.clone();
         if i.vivos.contains_key(&c.id) {

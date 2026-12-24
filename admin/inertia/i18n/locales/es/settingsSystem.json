@@ -78,16 +78,16 @@
     "cpuCores": "Núcleos de CPU",
     "noGpuAcceleration": {
       "title": "Sin aceleración por tarjeta gráfica",
-      "messageIntel": "Hay una tarjeta gráfica Intel, pero NOMAD solo puede acelerar el Asistente de IA con tarjetas NVIDIA (CUDA) y AMD (ROCm). La IA usará el procesador, así que responderá más lento de lo que el equipo sugiere.",
-      "message": "Hay una tarjeta gráfica, pero NOMAD solo puede acelerar el Asistente de IA con tarjetas NVIDIA (CUDA) y AMD (ROCm). La IA usará el procesador, así que responderá más lento de lo que el equipo sugiere."
+      "messageIntel": "Hay una tarjeta gráfica Intel, pero Alforja solo puede acelerar el Asistente de IA con tarjetas NVIDIA (CUDA) y AMD (ROCm). La IA usará el procesador, así que responderá más lento de lo que el equipo sugiere.",
+      "message": "Hay una tarjeta gráfica, pero Alforja solo puede acelerar el Asistente de IA con tarjetas NVIDIA (CUDA) y AMD (ROCm). La IA usará el procesador, así que responderá más lento de lo que el equipo sugiere."
     }
   },
   "advanced": {
-    "pageTitle": "Ajustes avanzados | Project NOMAD",
+    "pageTitle": "Ajustes avanzados",
     "title": "Avanzado",
     "intro": "Configuración avanzada para operadores. Estos ajustes son opcionales: los valores predeterminados sirven para la mayoría de las instalaciones.",
     "connectivity": "Conectividad",
-    "connectivityDescription": "NOMAD comprueba periódicamente si tiene acceso a internet. Por defecto sondea el endpoint de utilidad de Cloudflare con algunas alternativas. Define abajo un endpoint personalizado si tu red bloquea los predeterminados. Déjalo en blanco para usar los valores integrados.",
+    "connectivityDescription": "Alforja comprueba periódicamente si tiene acceso a internet. Por defecto sondea el endpoint de utilidad de Cloudflare con algunas alternativas. Define abajo un endpoint personalizado si tu red bloquea los predeterminados. Déjalo en blanco para usar los valores integrados.",
     "envOverrideTitle": "Gestionado por variable de entorno",
     "envOverrideMessage": "La variable de entorno INTERNET_STATUS_TEST_URL está definida y tiene prioridad sobre este ajuste. Elimínala para gestionar aquí la URL de prueba.",
     "testUrlLabel": "URL de prueba del estado de internet",
@@ -97,48 +97,54 @@
     "updated": "Ajuste actualizado correctamente.",
     "updateFailed": "Hubo un error al actualizar el ajuste. Inténtalo de nuevo.",
     "reverseProxy": "Proxy inverso",
-    "reverseProxyDescription": "Si entras a NOMAD a través de un proxy inverso o de un nombre de DNS local, escribe aquí la dirección de la página «Registros y métricas de servicios». Déjala en blanco para usar la predeterminada (puerto 9999 de este servidor).",
+    "reverseProxyDescription": "Si entras a Alforja a través de un proxy inverso o de un nombre de DNS local, escribe aquí la dirección de la página «Registros y métricas de servicios». Déjala en blanco para usar la predeterminada (puerto 9999 de este servidor).",
     "serviceLogsLabel": "URL de registros y métricas de servicios",
     "serviceLogsHelp": "Dirección del contenedor de Dozzle, p. ej. https://logs.example.com o logs.lan",
     "serviceLogsErrorProtocol": "La URL de los registros debe usar http o https.",
     "serviceLogsErrorInvalid": "La URL de los registros debe ser válida (p. ej. \"https://logs.example.com\")."
   },
   "legal": {
-    "pageTitle": "Avisos legales | Project NOMAD",
+    "pageTitle": "Avisos legales",
     "title": "Avisos legales",
     "license": {
       "title": "Acuerdo de licencia",
       "copyright": "Copyright 2024-2026 Crosstalk Solutions, LLC",
       "p1": "Licenciado bajo la Licencia Apache, Versión 2.0 (la \"Licencia\"); no puedes usar este archivo excepto en cumplimiento de la Licencia. Puedes obtener una copia de la Licencia en",
-      "p2": "Salvo que lo exija la ley aplicable o se acuerde por escrito, el software distribuido bajo la Licencia se distribuye \"TAL CUAL\", SIN GARANTÍAS NI CONDICIONES DE NINGÚN TIPO, ya sean expresas o implícitas. Consulta la Licencia para conocer el texto específico que regula los permisos y las limitaciones."
+      "p2": "Salvo que lo exija la ley aplicable o se acuerde por escrito, el software distribuido bajo la Licencia se distribuye \"TAL CUAL\", SIN GARANTÍAS NI CONDICIONES DE NINGÚN TIPO, ya sean expresas o implícitas. Consulta la Licencia para conocer el texto específico que regula los permisos y las limitaciones.",
+      "modified": "Alforja modifica archivos del proyecto original. Cambios: Copyright 2026 Inversiones Nupa SAS, también con licencia Apache 2.0."
     },
     "thirdParty": {
       "title": "Atribución de software de terceros",
-      "intro": "Project NOMAD™ integra los siguientes proyectos de código abierto. Agradecemos a sus desarrolladores y comunidades:",
+      "intro": "Alforja es una versión independiente de Project NOMAD™, creado por Crosstalk Solutions, LLC y publicado con licencia Apache 2.0. No la hace, respalda ni mantiene Crosstalk Solutions. La traducción al español parte del trabajo de FuryNocturn. Alforja también integra los siguientes proyectos de código abierto. Agradecemos a sus desarrolladores y comunidades:",
       "kiwix": "- Lector offline de Wikipedia y otros contenidos (licencia GPL-3.0)",
       "kolibri": "- Plataforma de aprendizaje offline de Learning Equality (licencia MIT)",
       "ollama": "- Entorno de ejecución local de grandes modelos de lenguaje (licencia MIT)",
       "cyberchef": "- Kit de análisis y codificación de datos de GCHQ (licencia Apache 2.0)",
       "flatnotes": "- Aplicación de notas autoalojada (licencia MIT)",
-      "qdrant": "- Motor de búsqueda vectorial para la base de conocimiento de IA (licencia Apache 2.0)"
+      "qdrant": "- Motor de búsqueda vectorial para la base de conocimiento de IA (licencia Apache 2.0)",
+      "mysql": "- Base de datos (licencia GPL-2.0)",
+      "valkey": "- Cola de tareas (licencia BSD de 3 cláusulas)",
+      "node": "- Entorno de ejecución del panel (licencia MIT)",
+      "pmtiles": "- Descarga de mapas (licencia BSD de 3 cláusulas)",
+      "included": "El texto de cada licencia y la dirección del código fuente vienen dentro de la app, en Contents/Resources/licencias."
     },
     "privacy": {
       "title": "Declaración de privacidad",
-      "intro": "Project NOMAD está diseñado con la privacidad como principio fundamental:",
-      "telemetry": "<b>Cero telemetría:</b> NOMAD no recopila, transmite ni almacena datos de uso, analíticas ni telemetría.",
+      "intro": "Alforja está diseñada con la privacidad como principio fundamental:",
+      "telemetry": "<b>Cero telemetría:</b> Alforja no recopila, transmite ni almacena datos de uso, analíticas ni telemetría.",
       "localFirst": "<b>Primero lo local:</b> todos tus datos, contenidos descargados, conversaciones con la IA y notas permanecen en tu dispositivo.",
-      "noAccounts": "<b>Sin cuentas:</b> NOMAD funciona por defecto sin cuentas de usuario ni autenticación.",
+      "noAccounts": "<b>Sin cuentas:</b> Alforja funciona por defecto sin cuentas de usuario ni autenticación.",
       "networkOptional": "<b>Red opcional:</b> solo se necesita conexión a internet para descargar contenidos o actualizaciones. Todas las funciones instaladas funcionan totalmente offline."
     },
     "content": {
       "title": "Aviso sobre el contenido",
-      "p1": "Project NOMAD ofrece herramientas para descargar y acceder a contenido de fuentes de terceros, como Wikipedia, Wikibooks, referencias médicas, plataformas educativas y otros recursos de acceso público.",
-      "p2": "Crosstalk Solutions, LLC no crea, controla, verifica ni garantiza la exactitud, integridad o fiabilidad de ningún contenido de terceros. La inclusión de cualquier contenido no implica su aprobación.",
+      "p1": "Alforja ofrece herramientas para descargar y acceder a contenido de fuentes de terceros, como Wikipedia, Wikibooks, referencias médicas, plataformas educativas y otros recursos de acceso público.",
+      "p2": "Ni quienes hacen Alforja ni Crosstalk Solutions, LLC crean, controlan, verifican ni garantizan la exactitud, integridad o fiabilidad de ningún contenido de terceros. La inclusión de cualquier contenido no implica su aprobación.",
       "p3": "Los usuarios son responsables de evaluar la idoneidad y la exactitud de cualquier contenido que descarguen y utilicen."
     },
     "medical": {
       "title": "Aviso sobre información médica y de emergencia",
-      "p1": "Parte del contenido disponible a través de NOMAD incluye referencias médicas, guías de primeros auxilios e información de preparación ante emergencias. Este contenido se ofrece únicamente con fines informativos generales.",
+      "p1": "Parte del contenido disponible a través de Alforja incluye referencias médicas, guías de primeros auxilios e información de preparación ante emergencias. Este contenido se ofrece únicamente con fines informativos generales.",
       "notSubstitute": "Esta información NO sustituye el consejo, diagnóstico o tratamiento médico profesional.",
       "i1": "Consulta siempre a profesionales sanitarios cualificados ante cualquier duda sobre una afección médica.",
       "i2": "Nunca ignores el consejo médico profesional ni retrases la consulta por algo que hayas leído en contenido offline.",
@@ -147,17 +153,17 @@
     },
     "storage": {
       "title": "Almacenamiento de datos",
-      "intro": "Todos los datos asociados a Project NOMAD se almacenan localmente en tu dispositivo:",
-      "installDir": "<b>Directorio de instalación:</b> /opt/project-nomad",
-      "downloaded": "<b>Contenido descargado:</b> /opt/project-nomad/storage",
-      "appData": "<b>Datos de las aplicaciones:</b> se guardan en volúmenes de Docker en tu sistema local",
-      "outro": "Tienes control total sobre tus datos. Desinstalar NOMAD o borrar estos directorios eliminará de forma permanente todos los datos asociados."
+      "intro": "Todos los datos asociados a Alforja se almacenan localmente en tu dispositivo:",
+      "installDir": "<b>Carpeta de datos:</b> «Alforja Datos», al lado de la app",
+      "downloaded": "<b>Contenido descargado:</b> «storage», dentro de esa carpeta",
+      "appData": "<b>Datos de las aplicaciones:</b> «base», dentro de esa carpeta",
+      "outro": "Tienes control total sobre tus datos. Borrar la app conserva esa carpeta; borrar la carpeta eliminará de forma permanente todos los datos asociados."
     }
   },
   "support": {
-    "pageTitle": "Apoya el proyecto | Project NOMAD",
+    "pageTitle": "Apoya el proyecto",
     "title": "Apoya el proyecto",
-    "intro": "Project NOMAD es 100 % gratuito y de código abierto: sin suscripciones, sin muros de pago, sin letra pequeña. Si quieres ayudar a que el proyecto siga adelante, aquí tienes algunas formas de apoyarlo.",
+    "intro": "Alforja se basa en Project NOMAD, gratuito y de código abierto. Estas son algunas formas de apoyar al proyecto original.",
     "coffee": {
       "title": "Invítanos a un café",
       "description": "Cada aportación ayuda a financiar el desarrollo, los costes de servidor y los nuevos paquetes de contenido de NOMAD. Incluso una pequeña donación se agradece mucho.",
@@ -183,7 +189,7 @@
   "update": {
     "pageTitle": "Actualización del sistema",
     "title": "Actualización del sistema",
-    "subtitle": "Mantén tu instancia de Project NOMAD al día con las últimas funciones y mejoras.",
+    "subtitle": "Mantén tu instancia de Alforja al día con las últimas funciones y mejoras.",
     "stage": {
       "idle": "Preparando actualización",
       "starting": "Iniciando actualización",
@@ -209,7 +215,7 @@
     },
     "updateAvailable": "Actualización disponible",
     "upToDate": "Sistema actualizado",
-    "newVersionAvailable": "Hay una nueva versión ({{version}}) disponible para tu instancia de Project NOMAD.",
+    "newVersionAvailable": "Hay una nueva versión ({{version}}) disponible para tu instancia de Alforja.",
     "runningLatest": "¡Tu sistema ya tiene la última versión!",
     "currentVersion": "Versión actual",
     "latestVersion": "Última versión",

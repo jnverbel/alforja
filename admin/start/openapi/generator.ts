@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 /*
 |--------------------------------------------------------------------------
 | OpenAPI document generator
@@ -56,9 +57,9 @@ export function buildOpenApiDocument(force = false): JsonObject {
   cached = {
     openapi: '3.1.0',
     info: {
-      title: 'Nomad Admin API',
+      title: 'Alforja API',
       description:
-        'HTTP API for the Nomad admin appliance. Generated from the application ' +
+        'HTTP API for the Alforja panel. Generated from the application ' +
         'routes and VineJS validators — see `/reference` for the interactive UI.',
       version: SystemService.getAppVersion(),
     },

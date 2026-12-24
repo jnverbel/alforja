@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { STORAGE_ROOT } from '../utils/native_runtime.js'
 import { Job } from 'bullmq'
 import { access, mkdir, constants } from 'node:fs/promises'

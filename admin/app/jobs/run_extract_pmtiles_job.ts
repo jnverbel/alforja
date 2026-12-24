@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { PMTILES_BINARY } from '../utils/native_runtime.js'
 import { Job, UnrecoverableError } from 'bullmq'
 import { spawn, ChildProcess } from 'child_process'

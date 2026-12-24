@@ -1,12 +1,12 @@
 {
   "zim": {
-    "headTitle": "Content Manager | Project NOMAD",
+    "headTitle": "Content Manager",
     "title": "Content Manager",
     "subtitle": "Manage your stored content files.",
     "hideUploader": "Hide Uploader",
     "uploadZim": "Upload ZIM File",
     "rescan": "Rescan Library",
-    "rescanTitle": "Rebuild the Kiwix library index from the files on disk. Use this after manually adding ZIM files outside of NOMAD.",
+    "rescanTitle": "Rebuild the Kiwix library index from the files on disk. Use this after manually adding ZIM files outside of Alforja.",
     "uploadHint": "Upload a ZIM file from your browser. Files up to 20 GB are supported. For best results upload from the same machine or over a stable LAN connection. Larger files should be copied directly to the storage volume.",
     "kiwixNotInstalled": "The Kiwix application is not installed. Please install it to view downloaded ZIM files",
     "columns": {
@@ -33,7 +33,7 @@
     "onlyOneWikipedia": "Only one Wikipedia file can be uploaded at a time"
   },
   "explorer": {
-    "headTitle": "Content Explorer | Project NOMAD",
+    "headTitle": "Content Explorer",
     "title": "Content Explorer",
     "subtitle": "Browse and download content for offline reading!",
     "offline": "No internet connection. You may not be able to download files.",
@@ -101,32 +101,6 @@
     "libraryAdded": "Custom library added.",
     "libraryAddFailed": "Failed to add custom library.",
     "libraryRemoved": "Custom library removed."
-  },
-  "creatorPacksPage": {
-    "headTitle": "Creator Packs",
-    "title": "Creator Packs",
-    "subtitle": "Install branded video collections from creators. Packs download in the background and play offline through Kiwix.",
-    "unavailable": "Creator Packs aren't available on this build."
-  },
-  "creatorPacks": {
-    "title": "Creator Packs",
-    "subtitle": "Branded video collections from creators, for offline viewing",
-    "none": "No creator packs available.",
-    "installStarted": "Started installing \"{{name}}\"",
-    "installError": "An error occurred while starting the install.",
-    "uninstalled": "Uninstalled \"{{name}}\"",
-    "uninstallError": "An error occurred while uninstalling.",
-    "installTitle": "Install {{name}}?",
-    "installTitleFallback": "Install Creator Pack",
-    "updatePack": "Update pack",
-    "installPack": "Install pack",
-    "installBody_one": "{{count}} video from {{creator}}, about {{size}}. It will download in the background and appear in Kiwix when ready.",
-    "installBody_other": "{{count}} videos from {{creator}}, about {{size}}. It will download in the background and appear in Kiwix when ready.",
-    "license": "Licensed content — personal use, not for redistribution. <licenseLink>View license</licenseLink>",
-    "uninstallTitle": "Uninstall {{name}}?",
-    "uninstallTitleFallback": "Uninstall Creator Pack",
-    "uninstallPack": "Uninstall pack",
-    "uninstallBody": "This removes the downloaded videos ({{size}}) from this NOMAD. You can reinstall the pack anytime."
   },
   "category": {
     "indexing": "(indexing)",

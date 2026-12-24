@@ -4,7 +4,7 @@
   "page": {
     "headTitle": "Mapas",
     "baseAssetsMissing": "Los recursos del mapa base no están instalados. Descárgalos primero para activar los mapas.",
-    "worldBasemapMissing": "El mapa base mundial aún no se ha descargado, así que el mapa puede aparecer en blanco fuera de las regiones descargadas. Conecta este NOMAD a internet y descárgalo (~15 MB) desde Ajustes de mapas.",
+    "worldBasemapMissing": "El mapa base mundial aún no se ha descargado, así que el mapa puede aparecer en blanco fuera de las regiones descargadas. Conecta esta Alforja a internet y descárgalo (~15 MB) desde Ajustes de mapas.",
     "noRegions": "Aún no se ha descargado ninguna región de mapa. Descarga algunas para activar los mapas.",
     "coordinatesPlaceholder": "lat,lng",
     "flyToCoordinates": "Ir a las coordenadas",

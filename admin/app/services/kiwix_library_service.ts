@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { IS_NATIVE } from '../utils/native_runtime.js'
 import { XMLBuilder, XMLParser } from 'fast-xml-parser'
 import { readFile, writeFile, rename, readdir } from 'fs/promises'
@@ -9,7 +10,7 @@ import { randomUUID } from 'node:crypto'
 
 const CONTAINER_DATA_PATH = '/data'
 
-// En NOMAD.app no hay contenedor: Kiwix resuelve el nombre suelto junto al XML, y así la
+// En Alforja.app no hay contenedor: Kiwix resuelve el nombre suelto junto al XML, y así la
 // biblioteca sigue sirviendo aunque el disco externo cambie de nombre.
 const zimPathForLibrary = (filename: string) =>
   IS_NATIVE ? filename : `${CONTAINER_DATA_PATH}/${filename}`

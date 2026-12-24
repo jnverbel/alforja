@@ -206,22 +206,12 @@
     "loading": "Cargando…",
     "none": "Sin salida de registro."
   },
-  "creatorPack": {
-    "selected": "Seleccionado",
-    "downloading": "Descargando",
-    "installed": "Instalado",
-    "install": "Instalar",
-    "videos_one": "{{count}} video",
-    "videos_other": "{{count}} videos",
-    "updateAvailable": "Actualización disponible",
-    "uninstall": "Desinstalar paquete"
-  },
   "linkTile": {
     "editTitle": "Editar enlace",
     "addTitle": "Agregar un enlace",
     "save": "Guardar",
     "addLink": "Agregar enlace",
-    "intro": "Agrega un acceso directo a algo que ya tengas en marcha, en este equipo o en cualquier otro sitio de tu red. NOMAD no lo gestiona, solo pone un botón en tu panel.",
+    "intro": "Agrega un acceso directo a algo que ya tengas en marcha, en este equipo o en cualquier otro sitio de tu red. Alforja no lo gestiona, solo pone un botón en tu panel.",
     "name": "Nombre",
     "namePlaceholder": "NAS del salón",
     "url": "URL",
@@ -233,7 +223,7 @@
     "descriptionPlaceholder": "Fotos y copias de seguridad",
     "icon": "Icono",
     "color": "Color",
-    "colorHint": "Los enlaces se muestran con contorno y no rellenos, sea cual sea el color que elijas, para distinguirlos de las aplicaciones que gestiona NOMAD.",
+    "colorHint": "Los enlaces se muestran con contorno y no rellenos, sea cual sea el color que elijas, para distinguirlos de las aplicaciones que gestiona Alforja.",
     "colors": {
       "green": "Verde",
       "olive": "Oliva",
@@ -251,10 +241,9 @@
     "title": "Novedades de la v{{version}}",
     "seeNotes": "Ver notas de la versión",
     "highlights": {
-      "creatorPacks": "Paquetes de creadores: instala paquetes de video seleccionados de tus creadores favoritos y míralos totalmente sin conexión.",
       "medicationReference": "Referencia de medicamentos: consulta sin conexión los prospectos de la FDA para obtener información de medicamentos rápida y fiable.",
       "benchmarkV2": "Benchmark Score v2: un modelo de puntuación rediseñado, con telemetría en directo durante la prueba y tu puntuación revelada al final.",
-      "nomadMd": "NOMAD.md: da a tu asistente de IA instrucciones permanentes que seguirá en todas las conversaciones.",
+      "nomadMd": "ALFORJA.md: da a tu asistente de IA instrucciones permanentes que seguirá en todas las conversaciones.",
       "kbCollections": "Colecciones de la biblioteca de información: agrupa por temas lo que busca el asistente para que las respuestas no se desvíen."
     }
   },

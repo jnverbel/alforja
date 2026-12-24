@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { STORAGE_ROOT } from '../app/utils/native_runtime.js'

@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import type { TFunction } from 'i18next'
 import { computeJobHealth, type JobHealthStatus } from '../../app/utils/kb_job_health.js'
 

@@ -10,7 +10,7 @@
     <string>en</string>
   </array>
   <key>NSRemovableVolumesUsageDescription</key>
-  <string>NOMAD guarda su contenido en el mismo disco donde está la app.</string>
+  <string>Alforja guarda su contenido en el mismo disco donde está la app.</string>
   <key>NSAppTransportSecurity</key>
   <dict>
     <key>NSAllowsLocalNetworking</key>

@@ -10,7 +10,7 @@
     },
     "easySetup": {
       "label": "Configuración rápida",
-      "description": "¿No sabes por dónde empezar? Usa el asistente para configurar tu NOMAD en pocos pasos"
+      "description": "¿No sabes por dónde empezar? Usa el asistente para configurar tu Alforja en pocos pasos"
     },
     "supplyDepot": {
       "label": "Supply Depot",
@@ -18,14 +18,14 @@
     },
     "docs": {
       "label": "Documentación",
-      "description": "Lee los manuales y guías de Project NOMAD"
+      "description": "Lee las guías del proyecto original, en inglés"
     },
     "settings": {
       "label": "Ajustes",
-      "description": "Configura tu NOMAD"
+      "description": "Configura tu Alforja"
     }
   },
-  "updateAvailable": "¡Hay una actualización disponible para Project NOMAD!",
+  "updateAvailable": "¡Hay una actualización disponible para Alforja!",
   "benchmarkRerun": {
     "title": "Tu benchmark se puede volver a puntuar con Score v2",
     "message": "Mejoramos el sistema de puntuación del benchmark. Vuelve a ejecutarlo para obtener tu resultado Score v2 en la clasificación de la comunidad.",
@@ -35,7 +35,7 @@
   "poweredBy": "Con la tecnología de {{name}}",
   "accessApp": "Abrir la aplicación {{name}}",
   "opensInNewTab": "Se abre en una pestaña nueva",
-  "linkTileHint": "Un acceso directo que has agregado tú. NOMAD no lo gestiona.",
+  "linkTileHint": "Un acceso directo que has agregado tú. Alforja no lo gestiona.",
   "editLink": "Editar este enlace",
   "removeLink": "Quitar este enlace",
   "removeLinkFailed": "No se pudo quitar este enlace.",
@@ -65,7 +65,7 @@
     "space": "Necesita {{needed}} libres. El disco tiene {{free}}.",
     "noSpace": "No hay espacio: necesita {{needed}} libres y el disco tiene {{free}}.",
     "offline": "Conéctate a internet para descargar.",
-    "keepOpen": "Puede tardar varias horas. Deja el Mac encendido y NOMAD abierto; si lo cierras, continúa cuando lo vuelvas a abrir.",
+    "keepOpen": "Puede tardar varias horas. Deja el Mac encendido y Alforja abierta; si la cierras, continúa cuando la vuelvas a abrir.",
     "error": "No se pudo iniciar la descarga. Inténtalo de nuevo.",
     "cancelConfirm": "¿Cancelar la descarga? Tendrás que volver a bajar lo que no haya terminado.",
     "offlineReady": "Todo está descargado. Conéctate a internet para buscar versiones nuevas."

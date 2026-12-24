@@ -2,7 +2,7 @@ import i18n from '~/i18n'
 
 /**
  * Pregunta de confirmación con el `<dialog>` del navegador. Reemplaza a `window.confirm`, que
- * dentro de NOMAD.app no aparece y siempre responde «Cancelar».
+ * dentro de Alforja.app no aparece y siempre responde «Cancelar».
  */
 export function confirmDialog(message: string): Promise<boolean> {
   const dialog = document.createElement('dialog')

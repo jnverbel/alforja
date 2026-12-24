@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { PMTILES_BINARY } from '../utils/native_runtime.js'
 import { BaseStylesFile, MapLayer } from '../../types/maps.js'
 import {

@@ -1,4 +1,4 @@
-//! NOMAD para macOS. Guía: mac/README.md
+//! Alforja para macOS. Guía: mac/README.md
 
 mod api;
 mod arranque;

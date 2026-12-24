@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { useTranslation } from 'react-i18next'
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {Popup} from 'react-map-gl/maplibre'

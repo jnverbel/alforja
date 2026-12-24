@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import logger from '@adonisjs/core/services/logger'
 import {
   MapService,

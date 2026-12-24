@@ -9,7 +9,7 @@ import {
   toNativeService,
 } from '../../app/utils/native_runtime.js'
 
-test('sin las variables de NOMAD.app todo queda como en la imagen de Docker', () => {
+test('sin las variables de Alforja.app todo queda como en la imagen de Docker', () => {
   assert.equal(IS_NATIVE, false)
   assert.equal(DOCKER_SOCKET_PATH, '/var/run/docker.sock')
   assert.equal(STORAGE_ROOT, '/app/storage')

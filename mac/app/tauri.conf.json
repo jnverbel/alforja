@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NOMAD",
-  "mainBinaryName": "NOMAD",
-  "identifier": "co.projectnomad.mac",
+  "productName": "Alforja",
+  "mainBinaryName": "Alforja",
+  "identifier": "com.nupa.alforja",
   "build": { "frontendDist": "ui" },
   "app": {
     "windows": [],
@@ -12,7 +12,7 @@
     "active": true,
     "targets": ["app"],
     "category": "Education",
-    "copyright": "Project NOMAD, licencia Apache 2.0",
+    "copyright": "Cambios: 2026 Inversiones Nupa SAS. Basada en Project NOMAD, 2024-2026 Crosstalk Solutions, LLC. Licencia Apache 2.0",
     "icon": ["icons/icon.icns", "icons/icon.png"],
     "macOS": { "minimumSystemVersion": "15.0", "infoPlist": "Info.plist" }
   }

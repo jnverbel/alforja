@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { useTranslation } from 'react-i18next'
 import type { DrugInteractionEntry } from '../../../types/drug_reference'
 import { PRODUCT_TYPES } from '../../../types/drug_reference'

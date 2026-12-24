@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { Head, Link } from '@inertiajs/react'
 import { Trans, useTranslation } from 'react-i18next'

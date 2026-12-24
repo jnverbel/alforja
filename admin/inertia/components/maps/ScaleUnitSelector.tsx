@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { useTranslation } from 'react-i18next'
 type ScaleUnit = 'imperial' | 'metric' | 'nautical'
 

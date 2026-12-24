@@ -6,7 +6,7 @@
     "baseAssetsMissing": "The base map assets have not been installed. Please download them first to enable map functionality.",
     "downloadBaseAssets": "Download Base Assets",
     "worldBasemapMissingTitle": "World base map not downloaded",
-    "worldBasemapMissingMessage": "The low-zoom world base map (~15 MB) hasn't been downloaded yet, so the map appears blank outside any regions you've downloaded. Connect this NOMAD to the internet and download it once for offline use.",
+    "worldBasemapMissingMessage": "The low-zoom world base map (~15 MB) hasn't been downloaded yet, so the map appears blank outside any regions you've downloaded. Connect this Alforja to the internet and download it once for offline use.",
     "downloadBaseMap": "Download Base Map",
     "globalInstalledTitle": "Global Map Installed",
     "globalInstalledMessage": "Your global map build {{date}} ({{size}}) is stored locally and ready for offline use.",
@@ -45,7 +45,7 @@
   },
   "notifications": {
     "baseMapDownloaded": "Base map downloaded successfully.",
-    "baseMapFailed": "Could not download the base map. Please connect this NOMAD to the internet and try again.",
+    "baseMapFailed": "Could not download the base map. Please connect this Alforja to the internet and try again.",
     "globalQueued": "Global map download has been queued. This is a large file (~125 GB) and may take a while.",
     "globalFailed": "Failed to start the global map download. Please try again.",
     "baseAssetsDownloaded": "Base map assets downloaded successfully.",

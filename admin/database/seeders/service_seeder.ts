@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import Service from '#models/service'
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import { ModelAttributes } from '@adonisjs/lucid/types/model'
@@ -590,7 +591,7 @@ export default class ServiceSeeder extends BaseSeeder {
     },
   ]
 
-  // NOMAD.app en macOS solo ofrece lo que sabe encender, en sus propios puertos.
+  // Alforja.app en macOS solo ofrece lo que sabe encender, en sus propios puertos.
   private static CATALOG = IS_NATIVE
     ? ServiceSeeder.DEFAULT_SERVICES.filter((s) =>
         NATIVE_SERVICES.includes(s.service_name as string)

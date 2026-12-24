@@ -1,3 +1,4 @@
+// Modificado en Alforja respecto a Project NOMAD. Ver CAMBIOS.md.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { IconX } from '@tabler/icons-react'
@@ -55,7 +56,7 @@ export default function NomadMdModal({ aiAssistantName, onClose }: NomadMdModalP
       <div className="bg-surface-primary rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         <div className="flex items-center justify-between p-6 border-b border-border-subtle shrink-0">
           <div>
-            <h2 className="text-2xl font-semibold text-text-primary">NOMAD.md</h2>
+            <h2 className="text-2xl font-semibold text-text-primary">ALFORJA.md</h2>
             <p className="text-sm text-text-muted mt-1">
               {t('knowledgeBase.nomadMd.intro', { name: assistantName })}
             </p>
