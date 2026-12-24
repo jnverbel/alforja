@@ -1,10 +1,7 @@
 name: Alforja para Windows
 
-# Se corre a mano y con cada cambio de la rama donde se desarrolla. No publica nada: deja la carpeta lista como resultado de la corrida.
-on:
-  workflow_dispatch:
-  push:
-    branches: [feat/app-windows]
+# Se corre a mano. No publica nada: deja la carpeta lista como resultado de la corrida.
+on: workflow_dispatch
 
 concurrency:
   group: alforja-windows-${{ github.ref }}
