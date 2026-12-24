@@ -12,6 +12,7 @@ Cambios: Copyright 2026 Inversiones Nupa SAS, publicados con la misma [licencia]
 - Descarga de todo el contenido con un botón, en un disco externo.
 - Se quitaron los paquetes de videos de creadores: su licencia no permite repartirlos en otras versiones.
 - Se quitó la instalación en Linux con Docker: los guiones de `install`, el `Dockerfile` y las tareas que publicaban esas versiones. Los comentarios del código que aún los nombran se refieren al [proyecto original](https://github.com/Crosstalk-Solutions/project-nomad).
+- README en doce idiomas, en la raíz y en `docs/idiomas`.
 - El README y las preguntas frecuentes del original pasaron a `docs/original`.
 
 ## Archivos modificados

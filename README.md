@@ -2,7 +2,24 @@
 
 # Alforja
 
-Alforja es una app para Mac y Windows que lleva Wikipedia, mapas y un asistente de inteligencia artificial en un disco, y funciona sin internet. Está en español e inglés, no usa Docker ni instala nada en el computador, y se puede llevar entera en un disco externo.
+**Español** · [English](docs/idiomas/README.en.md) · [简体中文](docs/idiomas/README.zh.md) · [हिन्दी](docs/idiomas/README.hi.md) · [العربية](docs/idiomas/README.ar.md) · [Français](docs/idiomas/README.fr.md) · [বাংলা](docs/idiomas/README.bn.md) · [Português](docs/idiomas/README.pt.md) · [Русский](docs/idiomas/README.ru.md) · [Bahasa Indonesia](docs/idiomas/README.id.md) · [Deutsch](docs/idiomas/README.de.md) · [日本語](docs/idiomas/README.ja.md)
+
+Alforja es una app para Mac y Windows que lleva Wikipedia, mapas y un asistente de inteligencia artificial en un disco, y funciona sin internet. No usa Docker ni instala nada en el computador, y se puede llevar entera en un disco externo.
+
+## Un fork de Project NOMAD
+
+Alforja es un fork de [Project NOMAD™](https://github.com/Crosstalk-Solutions/project-nomad), creado por Crosstalk Solutions, LLC. La idea original, el panel y la mayor parte del código son suyos, y el crédito es de ellos. Esta es una versión independiente: Crosstalk Solutions no la hace, respalda ni mantiene. Para instalar en Linux conviene usar el proyecto original.
+
+## Lo que hicimos
+
+- App nativa para Mac y Windows, sin Docker: se descarga, se extrae y se abre.
+- Funciona desde un disco externo, con la app y sus datos juntos.
+- Panel en español e inglés. La traducción al español parte del trabajo de [FuryNocturn](https://github.com/FuryNocturn/FNProject-NOMAD).
+- Un botón que descarga todo en un disco externo: Wikipedia completa en español, un modelo de IA más capaz y un mapa detallado de Colombia. Necesita unos 45 GB libres.
+- Nombre, logo e íconos nuevos.
+- Se quitaron los paquetes de videos de creadores, cuya licencia no permite repartirlos, y la instalación en Linux con Docker.
+
+El detalle está en [cambios frente al original](CAMBIOS.md).
 
 ## Usarla
 
@@ -52,13 +69,10 @@ El panel se ve dentro de la app, con el motor de Safari de macOS 15 o, en Window
 | `admin` | El panel, común a los dos sistemas |
 | `collections` | Catálogos de contenido para descargar |
 | `install` | Libro de muestra y biblioteca vacía que se incluyen en la app |
+| `docs/idiomas` | Este README en otros idiomas |
 | `docs/original` | Documentos del proyecto original |
 
-## Origen y licencia
-
-Alforja es una versión independiente de [Project NOMAD™](https://github.com/Crosstalk-Solutions/project-nomad), creado por Crosstalk Solutions, LLC. No la hace, respalda ni mantiene Crosstalk Solutions. Para instalar en Linux conviene usar el proyecto original.
-
-La traducción al español parte del trabajo de [FuryNocturn](https://github.com/FuryNocturn/FNProject-NOMAD).
+## Licencia
 
 Se publica con la [licencia Apache 2.0](LICENSE). Los [cambios frente al original](CAMBIOS.md) son de Inversiones Nupa SAS. La app incluye otros programas con sus propias licencias, en [Mac](mac/LICENCIAS.md) y en [Windows](windows/LICENCIAS.md). Algunos nombres internos del código conservan «nomad» para poder recibir las mejoras del original.
 
