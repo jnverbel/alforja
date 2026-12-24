@@ -72,6 +72,13 @@ jobs:
             ~/.cargo/registry
             C:/construccion/target
           key: alforja-rust-${{ hashFiles('mac/app/Cargo.lock') }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ steps.construir.outcome == 'success' }}
+        with:
+          name: Alforja-Windows
+          path: C:/construccion/Alforja
+          retention-days: 7
+          compression-level: 6
       - name: Disco externo simulado
         if: ${{ steps.construir.outcome == 'success' }}
         id: disco
@@ -80,7 +87,7 @@ jobs:
           "create vdisk file=C:\externo.vhdx maximum=30000 type=expandable`nselect vdisk file=C:\externo.vhdx`nattach vdisk`ncreate partition primary`nformat fs=ntfs quick`nassign letter=R" | Out-File -Encoding ascii disco.txt
           diskpart /s disco.txt
           New-Item -ItemType Directory "R:\Disco Ñandú" | Out-Null
-          robocopy C:\construccion\Alforja "R:\Disco Ñandú\Alforja" /E /NFL /NDL /NJH /MT:16
+          robocopy C:\construccion\Alforja "R:\Disco Ñandú\Alforja" /E /NFL /NDL /NJH /NP /MT:16
           if ($LASTEXITCODE -ge 8) { exit 1 }
           $global:LASTEXITCODE = 0
           New-Item -ItemType Directory C:\pruebas | Out-Null
@@ -103,10 +110,14 @@ jobs:
           node "$env:GITHUB_WORKSPACE\windows\probar.mjs" 'S:\Disco Ñandú\Alforja' C:/pruebas/capturas segunda
       - name: Reunir registros
         if: ${{ !cancelled() }}
+        shell: pwsh
         run: |
-          mkdir -p /c/pruebas/registros
-          cp "$C"/*.log /c/pruebas/registros/ || true
-          cp -R /[rs]/Disco*/Alforja/Alforja\ Datos/registros /c/pruebas/registros/app || true
+          New-Item -ItemType Directory -Force C:\pruebas\registros | Out-Null
+          Copy-Item C:\construccion\*.log C:\pruebas\registros
+          foreach ($l in 'R', 'S') {
+            $r = "${l}:\Disco Ñandú\Alforja\Alforja Datos\registros"
+            if (Test-Path $r) { Copy-Item -Recurse $r C:\pruebas\registros\app }
+          }
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -115,10 +126,3 @@ jobs:
             C:/pruebas/capturas
             C:/pruebas/registros
           retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: ${{ steps.construir.outcome == 'success' }}
-        with:
-          name: Alforja-Windows
-          path: C:/construccion/Alforja
-          retention-days: 7
-          compression-level: 6

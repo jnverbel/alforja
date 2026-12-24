@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, openSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { setTimeout as dormir } from 'node:timers/promises'
 
@@ -60,12 +60,18 @@ const lista = () => esperar('encendido', async () => (await fetch(`${PANEL}/api/
 /** Sin ventana y con consola oculta, para poder mandarle Control+C como haría una persona. */
 async function encender() {
   const inicio = Date.now()
+  const mensajes = join(capturas, `${etapa}-mensajes.txt`)
+  const salida = openSync(mensajes, 'w')
   const consola = spawn('cmd.exe', ['/d', '/c', 'start', '/wait', '/b', '""', `"${EXE}"`, '--sin-ventana'], {
     windowsHide: true,
     windowsVerbatimArguments: true,
-    stdio: 'ignore',
+    stdio: ['ignore', salida, salida],
   })
-  await lista()
+  const cerro = new Promise((_, fallar) => consola.once('exit', (c) => fallar(new Error(`la app se cerró (${c})`))))
+  await Promise.race([lista(), cerro]).catch((e) => {
+    throw new Error(`${e.message}\n${readFileSync(mensajes, 'utf8')}\nAbiertos: ${abiertos().join(', ')}`)
+  })
+  cerro.catch(() => {})
   console.log(`  encendió en ${Math.round((Date.now() - inicio) / 1000)} s`)
   return consola
 }
