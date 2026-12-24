@@ -22,7 +22,9 @@ pub fn separar(c: &mut Command) {
     c.process_group(0);
 }
 
-pub fn adoptar(_pid: u32) {}
+pub fn adoptar(_pid: u32) -> io::Result<()> {
+    Ok(())
+}
 pub fn soltar(_pid: u32) {}
 
 pub fn pedir_cierre(pid: u32) {
@@ -106,6 +108,9 @@ pub fn equipo() -> Value {
     })
 }
 
+/// Solo hace falta en Windows.
+pub fn indexar_consultas(_entorno: Vec<(String, String)>) {}
+
 /// Abre una dirección o una carpeta con el programa que el usuario tenga elegido.
 pub fn abrir(que: &OsStr) {
     let _ = Command::new("/usr/bin/open").arg(que).spawn();
@@ -162,6 +167,12 @@ pub fn carpeta_privada(ruta: &Path) -> Result<(), String> {
         .mode(0o700)
         .create(ruta)
         .map_err(|e| format!("No se pudo crear la carpeta de trabajo: {e}"))
+}
+
+/// En macOS basta con el candado de los datos y los puertos.
+pub struct Unica;
+pub fn unica() -> Result<Unica, String> {
+    Ok(Unica)
 }
 
 /// Archivo que solo puede leer nuestro usuario.

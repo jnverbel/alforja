@@ -8,6 +8,7 @@ La carpeta `Alforja` reúne el panel, la biblioteca, los mapas, el asistente de 
 - El disco debe tener formato **NTFS**. Muchos discos y memorias vienen en exFAT: se cambia al formatearlos, lo que borra su contenido.
 - Se extrae el archivo `.zip` completo en el disco y se abre `Alforja.exe` desde ahí. Abrirlo sin extraer no funciona.
 - La app no está firmada: la primera vez en cada PC, Windows muestra «Windows protegió su PC». Se abre con «Más información» y «Ejecutar de todas formas».
+- En el PC solo quedan los datos de la ventana, como el idioma escogido, en `%LOCALAPPDATA%\com.nupa.alforja`.
 - Al cerrar la ventana se apaga todo. Hay que cerrarla antes de retirar el disco.
 
 | Dentro de `Alforja` | Contenido |
@@ -45,14 +46,16 @@ node windows/probar.mjs 'R:\Alforja' capturas primera
 ## Qué cambia frente a Mac
 
 - **Lo propio del sistema** está en `mac/app/src/sistema/windows.rs`; el resto del código es común.
-- **Carpeta de trabajo**: `C:\ProgramData\Alforja`, con uniones hacia la app y los datos. Es fija para que las rutas guardadas sirvan aunque el disco cambie de letra, y no lleva tildes porque algunos programas no abren rutas que las tengan. Solo la puede leer el usuario que abrió la app, y se borra al cerrar.
+- **Carpeta de trabajo**: `C:\ProgramData\Alforja`, con uniones hacia la app y los datos. Es fija para que las rutas guardadas sirvan aunque el disco cambie de letra, y no lleva tildes porque algunos programas no abren rutas que las tengan. La pueden leer quien abrió la app y los administradores del PC, y se borra al cerrar.
 - **Motor**: el panel le habla por `\\.\pipe\alforja-motor`.
-- **Cierre**: a cada programa se le pide con Control+C. Si la app se cierra a la fuerza, Windows cierra todo lo que ella abrió.
+- **Cierre**: a cada programa se le pide con Control+C, salvo a Valkey, que recibe la orden por su puerto. Si la app se cierra a la fuerza, Windows cierra todo lo que ella abrió.
 - **Lector de libros** (`modulos.sh`): no se publica para Windows, así que se compila con la biblioteca oficial de openZIM.
 - **Valkey** (`valkey.sh`): tampoco se publica para Windows y se compila con MSYS2.
 - **IA**: usa tarjetas NVIDIA y las compatibles con Vulkan. Sin una de ellas funciona con el procesador, más despacio.
 
 ## Límites
 
+- Otras cuentas del mismo PC pueden leer `Alforja Datos` mientras el disco está conectado. No se restringe porque el disco dejaría de abrir en otro PC.
+- Conviene cerrar la app antes de apagar el PC: Windows da pocos segundos para guardar. Si se apaga con ella abierta, la base de datos se recupera sola al volver a abrir.
 - Los mismos de la [versión para Mac](../mac/README.md#límites).
 - La ventana necesita Microsoft Edge WebView2, que Windows 11 ya trae. En un Windows 10 sin él, la app avisa.

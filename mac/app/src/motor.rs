@@ -386,6 +386,8 @@ fn reparar_descargas(carpeta: &Path) {
 pub fn entorno_basico(rutas: &Rutas) -> Vec<(String, String)> {
     let casa = rutas.datos.join("casa").to_string_lossy().into_owned();
     let temporal = rutas.trabajo.to_string_lossy().into_owned();
+    // Ver `sistema::indexar_consultas`.
+    let indice = format!("{casa}\\indice-powershell");
     let propias: &[(&str, &String)] = if cfg!(windows) {
         &[
             ("USERPROFILE", &casa),
@@ -394,6 +396,7 @@ pub fn entorno_basico(rutas: &Rutas) -> Vec<(String, String)> {
             ("LOCALAPPDATA", &casa),
             ("TEMP", &temporal),
             ("TMP", &temporal),
+            ("PSModuleAnalysisCachePath", &indice),
         ]
     } else {
         &[("HOME", &casa), ("TMPDIR", &temporal)]

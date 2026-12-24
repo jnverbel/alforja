@@ -27,7 +27,9 @@ wait $P3 || { tail -60 "$C/componentes.log" >&2; falla=1; }
 [ "$falla" = 0 ] || exit 1
 
 APP="$C/Alforja"; R="$APP/Programa"
-rm -rf "$APP"; mkdir -p "$R"
+# `Alforja Datos` vive en esta misma carpeta y no se toca. Con la app abierta, Windows no
+# deja borrar el ejecutable y la construcción se detiene aquí.
+rm -f "$APP/Alforja.exe"; rm -rf "$R"; mkdir -p "$R"
 cp "$C/target/release/alforja.exe" "$APP/Alforja.exe"
 mv "$C/componentes" "$R/componentes"
 mv "$C/panel" "$R/panel"
@@ -48,6 +50,6 @@ done < <(find "$R" -path '*/componentes/ollama/*' -prune -o \( -name '*.exe' -o 
 [ "$falta" = 0 ] || exit 1
 
 # Windows no abre rutas de más de 260 letras; quedan 90 para la carpeta del usuario.
-largas="$(cd "$C" && find Alforja | awk 'length > 170')"
+largas="$(cd "$C" && find Alforja/Programa | awk 'length > 170')"
 [ -z "$largas" ] || { echo "Error: rutas demasiado largas" >&2; echo "$largas" | head >&2; exit 1; }
-echo "Lista: $APP ($(du -sh "$APP" | cut -f1))"
+echo "Lista: $APP ($(du -sh "$R" | cut -f1))"

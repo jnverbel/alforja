@@ -1,6 +1,6 @@
 name: Alforja para Windows
 
-# Se corre a mano. No publica nada: deja la carpeta lista como resultado de la corrida.
+# Se corre a mano y con cada cambio de la rama donde se desarrolla. No publica nada: deja la carpeta lista como resultado de la corrida.
 on:
   workflow_dispatch:
   push:
@@ -110,6 +110,21 @@ jobs:
           Set-Partition -DriveLetter R -NewDriveLetter S
           Set-Location C:\pruebas
           node "$env:GITHUB_WORKSPACE\windows\probar.mjs" 'S:\Disco Ñandú\Alforja' C:/pruebas/capturas segunda
+      - name: Sin permisos de administrador
+        if: ${{ !cancelled() && steps.disco.outcome == 'success' }}
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $clave = ConvertTo-SecureString ([guid]::NewGuid().ToString() + 'aA1!') -AsPlainText -Force
+          New-LocalUser visitante -Password $clave | Out-Null
+          Add-LocalGroupMember -SID S-1-5-32-545 -Member visitante
+          Copy-Item "$env:GITHUB_WORKSPACE\windows\probar.mjs" C:\pruebas\probar.mjs
+          icacls C:\pruebas /grant '*S-1-5-32-545:(OI)(CI)M' /T /Q | Out-Null
+          $cuenta = [pscredential]::new('visitante', $clave)
+          $orden = '"C:\pruebas\probar.mjs" "S:\Disco Ñandú\Alforja" C:/pruebas/capturas usuario'
+          $p = Start-Process (Get-Command node).Source $orden -Credential $cuenta -WorkingDirectory C:\pruebas -Wait -PassThru -NoNewWindow -RedirectStandardOutput C:\pruebas\usuario.txt -RedirectStandardError C:\pruebas\usuario-error.txt
+          Get-Content C:\pruebas\usuario.txt, C:\pruebas\usuario-error.txt
+          exit $p.ExitCode
       - name: Reunir registros
         if: ${{ !cancelled() }}
         shell: pwsh

@@ -56,8 +56,14 @@ impl Receta {
 
 /// Enciende un programa y lo deja bajo control, con sus hijos.
 pub fn abrir(comando: &mut Command) -> std::io::Result<Child> {
-    let hijo = comando.spawn()?;
-    sistema::adoptar(hijo.id().unwrap_or_default());
+    let mut hijo = comando.spawn()?;
+    if let Err(e) = sistema::adoptar(hijo.id().unwrap_or_default())
+        && hijo.try_wait()?.is_none()
+    {
+        // Sin control sobre él, podría quedar encendido al cerrar la app.
+        let _ = hijo.start_kill();
+        return Err(e);
+    }
     Ok(hijo)
 }
 

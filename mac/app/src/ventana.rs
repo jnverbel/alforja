@@ -8,6 +8,7 @@ use std::time::Duration;
 use tauri::menu::AboutMetadata;
 use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
+use tauri::window::Color;
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 use crate::arranque::{Nomad, direccion};
@@ -20,6 +21,9 @@ const PORTADA: &str = if cfg!(windows) {
 } else {
     "tauri://localhost/index.html"
 };
+
+/// El mismo crema de la portada y del panel.
+const FONDO: Color = Color(247, 238, 220, 255);
 
 #[derive(Default)]
 struct Sesion {
@@ -81,6 +85,8 @@ fn crear_ventana(app: &AppHandle, nombre: &str, url: WebviewUrl) -> tauri::Resul
     let (para_navegar, para_abrir) = (app.clone(), app.clone());
     WebviewWindowBuilder::new(app, nombre, url)
         .title("Alforja")
+        // Sin esto, en Windows la ventana queda en blanco mientras carga la portada.
+        .background_color(FONDO)
         .inner_size(1280.0, 860.0)
         .min_inner_size(400.0, 600.0)
         .on_navigation(move |url| navegar(&para_navegar, url))

@@ -3,14 +3,20 @@ use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::{LazyLock, Mutex};
 use std::{env, fs, io, mem, ptr};
 
 use serde_json::{Value, json};
 use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
-use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
-use windows_sys::Win32::Storage::FileSystem::{GetVolumeInformationW, GetVolumePathNameW};
+use windows_sys::Win32::Foundation::{
+    CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, INVALID_HANDLE_VALUE, LocalFree,
+};
+use windows_sys::Win32::Security::Authorization::{
+    ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+};
+use windows_sys::Win32::Security::SECURITY_ATTRIBUTES;
+use windows_sys::Win32::Storage::FileSystem::{CreateDirectoryW, GetVolumeInformationW, GetVolumePathNameW};
 use windows_sys::Win32::System::Console::{
     ATTACH_PARENT_PROCESS, AttachConsole, CTRL_C_EVENT, FreeConsole, GenerateConsoleCtrlEvent, GetStdHandle,
     STD_ERROR_HANDLE, STD_OUTPUT_HANDLE, SetConsoleCtrlHandler, SetStdHandle,
@@ -19,7 +25,7 @@ use windows_sys::Win32::System::JobObjects::*;
 use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
 use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows_sys::Win32::System::Threading::{
-    CREATE_NO_WINDOW, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SET_QUOTA,
+    CREATE_NO_WINDOW, CreateMutexW, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SET_QUOTA,
     PROCESS_TERMINATE,
 };
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
@@ -57,29 +63,37 @@ pub fn separar(c: &mut Command) {
     c.creation_flags(CREATE_NO_WINDOW);
 }
 
-pub fn adoptar(pid: u32) {
+pub fn adoptar(pid: u32) -> io::Result<()> {
     // SAFETY: las estructuras miden lo que se indica y los HANDLE se comprueban antes de usarse.
     unsafe {
         let trabajo = CreateJobObjectW(ptr::null(), ptr::null());
         if trabajo.is_null() {
-            return;
+            return Err(io::Error::last_os_error());
         }
         let trabajo = Trabajo(trabajo);
         let mut limites: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = mem::zeroed();
         limites.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-        SetInformationJobObject(
+        let listo = SetInformationJobObject(
             trabajo.0,
             JobObjectExtendedLimitInformation,
             (&raw const limites).cast(),
             mem::size_of_val(&limites) as u32,
         );
+        if listo == 0 {
+            return Err(io::Error::last_os_error());
+        }
         let proceso = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, 0, pid);
         if proceso.is_null() {
-            return;
+            return Err(io::Error::last_os_error());
         }
-        AssignProcessToJobObject(trabajo.0, proceso);
+        let asignado = AssignProcessToJobObject(trabajo.0, proceso);
+        let error = io::Error::last_os_error();
         CloseHandle(proceso);
+        if asignado == 0 {
+            return Err(error);
+        }
         TRABAJOS.lock().unwrap().insert(pid, trabajo);
+        Ok(())
     }
 }
 
@@ -135,7 +149,8 @@ pub fn forzar_cierre(pid: u32) {
     }
 }
 
-pub fn vive(pid: u32) -> bool {
+#[cfg(test)]
+fn vive(pid: u32) -> bool {
     contabilidad(pid).is_some_and(|c| c.ActiveProcesses > 0)
 }
 
@@ -249,6 +264,32 @@ pub fn equipo() -> Value {
     })
 }
 
+/// El panel lee los datos del equipo con PowerShell, que la primera vez revisa todos sus
+/// módulos y guarda un índice, pero solo si sigue abierto varios segundos. Las consultas del
+/// panel son cortas y nunca lo guardarían: cada una tardaría veinte segundos o más.
+pub fn indexar_consultas(entorno: Vec<(String, String)>) {
+    let sistema = env::var("SystemRoot").unwrap_or(r"C:\Windows".into());
+    let mut c = Command::new(format!(r"{sistema}\System32\WindowsPowerShell\v1.0\powershell.exe"));
+    c.args(["-NoProfile", "-NonInteractive", "-Command"])
+        .arg("Get-CimInstance Win32_OperatingSystem | Out-Null; Get-Module -ListAvailable | Out-Null; Start-Sleep 15")
+        .env_clear()
+        .envs(entorno)
+        // Fuera de los datos y de la carpeta de trabajo, para no estorbar al cerrar.
+        .current_dir(&sistema)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    separar(&mut c);
+    if let Ok(mut hijo) = c.spawn() {
+        // Si la app se cierra antes, el sistema lo cierra con ella.
+        let _ = adoptar(hijo.id());
+        std::thread::spawn(move || {
+            let _ = hijo.wait();
+            soltar(hijo.id());
+        });
+    }
+}
+
 pub fn abrir(que: &OsStr) {
     let (verbo, que) = (ancho("open"), ancho(que));
     // SAFETY: los textos terminan en NUL y viven hasta el final de la llamada.
@@ -317,25 +358,55 @@ pub fn carpeta_privada(ruta: &Path) -> Result<(), String> {
             format!("No se pudo preparar «{}». Puede que otro usuario de este PC tenga Alforja abierta.\n{e}", ruta.display())
         })?;
     }
-    fs::create_dir(ruta).map_err(|e| format!("No se pudo crear la carpeta de trabajo: {e}"))?;
-    let usuario = format!(
-        r"{}\{}:(OI)(CI)F",
-        env::var("USERDOMAIN").unwrap_or_default(),
-        env::var("USERNAME").unwrap_or_default()
-    );
-    let permisos = Command::new("icacls")
-        .arg(ruta)
-        // Además del usuario, el sistema y los administradores.
-        .args(["/inheritance:r", "/grant:r", &usuario, "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-544:(OI)(CI)F"])
-        .creation_flags(CREATE_NO_WINDOW)
-        .output();
-    match permisos {
-        Ok(p) if p.status.success() => Ok(()),
-        _ => Err("No se pudo proteger la carpeta de trabajo.".into()),
+    // Nace ya cerrada: solo entran quien la crea, el sistema y los administradores.
+    let permisos = ancho("D:P(A;OICI;FA;;;OW)(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)");
+    let carpeta = ancho(ruta);
+    // SAFETY: los textos terminan en NUL; el descriptor lo reserva Windows y se libera aquí.
+    let creada = unsafe {
+        let mut descriptor = ptr::null_mut();
+        if ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            permisos.as_ptr(),
+            SDDL_REVISION_1,
+            &mut descriptor,
+            ptr::null_mut(),
+        ) == 0
+        {
+            Err(io::Error::last_os_error())
+        } else {
+            let atributos = SECURITY_ATTRIBUTES {
+                nLength: mem::size_of::<SECURITY_ATTRIBUTES>() as u32,
+                lpSecurityDescriptor: descriptor,
+                bInheritHandle: 0,
+            };
+            let bien = CreateDirectoryW(carpeta.as_ptr(), &atributos);
+            let error = io::Error::last_os_error();
+            LocalFree(descriptor);
+            if bien == 0 { Err(error) } else { Ok(()) }
+        }
+    };
+    creada.map_err(|e| format!("No se pudo crear la carpeta de trabajo: {e}"))
+}
+
+/// Una sola Alforja por PC: la carpeta de trabajo y los puertos son los mismos para todas.
+pub struct Unica(#[allow(dead_code)] Trabajo);
+
+pub fn unica() -> Result<Unica, String> {
+    let nombre = ancho(r"Global\Alforja");
+    // SAFETY: el nombre termina en NUL y el HANDLE queda en manos de `Trabajo`, que lo cierra.
+    unsafe {
+        let m = CreateMutexW(ptr::null(), 0, nombre.as_ptr());
+        let error = GetLastError();
+        let abierta = || Err("Alforja ya está abierta en este PC.".to_string());
+        if m.is_null() {
+            return abierta();
+        }
+        let m = Trabajo(m);
+        if error == ERROR_ALREADY_EXISTS { abierta() } else { Ok(Unica(m)) }
     }
 }
 
-/// En Windows los permisos se heredan de la carpeta.
+/// En Windows valen los permisos de la carpeta. No se cierran a un usuario porque los datos
+/// viajan en el disco, y en otro PC ese usuario no existe.
 pub fn opciones_privadas() -> fs::OpenOptions {
     fs::OpenOptions::new()
 }
@@ -348,7 +419,9 @@ pub fn copiar(origen: &Path, destino: &Path) -> io::Result<()> {
         if e.file_type()?.is_dir() {
             copiar(&e.path(), &a)?;
         } else if !a.exists() {
-            fs::copy(e.path(), a)?;
+            fs::copy(e.path(), &a)?;
+            // La copia respalda la base: tiene que estar en el disco antes de darla por hecha.
+            fs::OpenOptions::new().write(true).open(a)?.sync_all()?;
         }
     }
     Ok(())
@@ -449,7 +522,7 @@ mod pruebas {
         separar(&mut c);
         let mut hijo = c.spawn().unwrap();
         let pid = hijo.id();
-        adoptar(pid);
+        adoptar(pid).unwrap();
         std::thread::sleep(std::time::Duration::from_secs(1));
         assert!(vive(pid));
         assert!(miembros(pid).len() >= 2, "falta el hijo");

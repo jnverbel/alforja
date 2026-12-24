@@ -1,6 +1,7 @@
 /**
  * Usa Alforja en Windows de principio a fin: node windows/probar.mjs ALFORJA CAPTURAS ETAPA
  *   primera  enciende con datos vacíos, usa cada aplicación y cierra.
+ *   usuario  lo básico, desde una cuenta sin permisos de administrador.
  *   segunda  después de cambiar la letra del disco: conserva los datos, cierre forzado y ventana.
  * Necesita internet (un mapa y dos modelos de IA) y Playwright con su Chromium.
  */
@@ -130,7 +131,7 @@ function capturarPantalla(nombre) {
   )
 }
 
-const pasos = { primera: [], segunda: [] }
+const pasos = { primera: [], segunda: [], usuario: [] }
 let consola
 let ventana
 
@@ -157,7 +158,13 @@ pasos.primera = [
     assert.match(xml, /articleCount="\d+"/)
   }],
   ['muestra los datos del equipo', async () => {
+    // El índice de PowerShell se prepara en segundo plano al abrir.
+    await esperar('el índice de consultas', () => existsSync(join(DATOS, 'casa', 'indice-powershell')), 180)
+    const inicio = Date.now()
     const i = await pedir('/api/system/info')
+    const segundos = (Date.now() - inicio) / 1000
+    console.log(`  tardó ${segundos} s`)
+    assert.ok(segundos < 15, `tardó ${segundos} s`)
     console.log(`  ${i.os?.distro} · ${i.cpu?.brand} · ${i.fsSize?.[0]?.type} · ${i.gpuHealth?.status}`)
     assert.equal(i.fsSize[0].type, 'NTFS')
     assert.ok(i.fsSize[0].size > 1e9)
@@ -257,6 +264,18 @@ pasos.segunda = [
     await cerrado()
     assert.ok(!existsSync('C:\\ProgramData\\Alforja'), 'quedó la carpeta de trabajo')
   }],
+]
+
+/** Se corre desde una cuenta sin permisos de administrador. */
+pasos.usuario = [
+  ['enciende sin permisos de administrador', async () => {
+    const grupos = execFileSync('whoami', ['/groups'], { encoding: 'utf8' })
+    assert.ok(!grupos.includes('S-1-5-32-544'), 'esta cuenta es de administrador')
+    consola = await encender()
+    assert.ok((await libros()).length > 0)
+    await preguntarAlModelo()
+  }],
+  ['cierra en orden', () => apagar(consola)],
 ]
 
 let fallas = 0

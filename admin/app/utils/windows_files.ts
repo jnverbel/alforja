@@ -35,8 +35,19 @@ export function replaceFile(from: string, to: string): Promise<void> {
   return retryWhileBusy(() => rename(from, to))
 }
 
-/** Borra un libro. En Windows, si la biblioteca lo tiene abierto, la apaga un momento. */
-export async function deleteZimFile(path: string): Promise<void> {
+let previous: Promise<unknown> = Promise.resolve()
+
+/**
+ * Borra un libro. En Windows, si la biblioteca lo tiene abierto, la apaga un momento. Van de a
+ * uno: si no, quien termina primero vuelve a encenderla mientras el otro sigue borrando.
+ */
+export function deleteZimFile(path: string): Promise<void> {
+  const turn = previous.then(() => removeZimFile(path))
+  previous = turn.catch(() => {})
+  return turn
+}
+
+async function removeZimFile(path: string): Promise<void> {
   const remove = () =>
     unlink(path).catch((error) => {
       if (error.code !== 'ENOENT') throw error
@@ -53,7 +64,12 @@ export async function deleteZimFile(path: string): Promise<void> {
     try {
       await retryWhileBusy(remove)
     } finally {
-      if (wasRunning) await library.start()
+      // El libro ya se borró: que la biblioteca no encienda no es un fallo del borrado.
+      if (wasRunning) {
+        await library
+          .start()
+          .catch((err) => console.error('[deleteZimFile] La biblioteca no volvió a encender:', err))
+      }
     }
   }
 }

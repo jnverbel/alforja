@@ -89,11 +89,13 @@ pub struct Nomad {
     base: Vec<Vigilado>,
     panel: Vec<Vigilado>,
     _candado: File,
+    _unica: sistema::Unica,
 }
 
 impl Nomad {
     pub async fn encender(rutas: Rutas, avisar: impl Fn(&str)) -> Result<Self, String> {
         avisar("Preparando el disco");
+        let unica = sistema::unica()?;
         if let Some(anterior) = rutas.datos_anteriores() {
             // Con la app anterior abierta, moverle la carpeta la dañaría.
             esperar_puertos_libres()
@@ -112,7 +114,7 @@ impl Nomad {
         let guardia = Guardia::iniciar().map_err(|e| e.to_string())?;
         sembrar(&rutas)?;
         let motor = Motor::abrir(rutas.clone(), guardia.clone())?;
-        let mut nomad = Self { motor, base: vec![], panel: vec![], _candado: candado };
+        let mut nomad = Self { motor, base: vec![], panel: vec![], _candado: candado, _unica: unica };
         match nomad.pasos(&rutas, &claves, &guardia, avisar).await {
             Ok(()) => Ok(nomad),
             Err(e) => {
@@ -159,6 +161,7 @@ impl Nomad {
         let motor = self.motor.clone();
         let aplicaciones = tokio::spawn(async move { motor.encender_pendientes().await });
         let construccion = actualizar.then_some(construccion);
+        sistema::indexar_consultas(entorno_basico(rutas));
         let resultado = self.panel(rutas, claves, guardia, construccion, avisar).await;
         let _ = aplicaciones.await;
         resultado
@@ -385,7 +388,12 @@ fn receta_panel(rutas: &Rutas, claves: &Claves, nombre: &str, orden: &[&str]) ->
         ]
         .map(|(k, v)| (k.to_string(), v)),
     );
-    let mut args = vec![texto(rutas.panel().join(orden[0]))];
+    let mut args = vec![];
+    if cfg!(windows) {
+        // Para soltar los libros antes de borrarlos; ver `windows_files.ts`.
+        args.push("--expose-gc".into());
+    }
+    args.push(texto(rutas.panel().join(orden[0])));
     args.extend(orden[1..].iter().map(|a| a.to_string()));
     Receta {
         nombre: nombre.into(),
