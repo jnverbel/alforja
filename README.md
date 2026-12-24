@@ -8,7 +8,7 @@ Alforja es una app para Mac que lleva Wikipedia, mapas y un asistente de intelig
 
 Requiere un Mac con chip Apple y macOS 15 o posterior, y un disco en formato APFS.
 
-1. Descargar el archivo `Alforja-….zip` de la [última versión](https://github.com/jnverbel/project-nomad/releases/latest) y abrirlo.
+1. Descargar el archivo `Alforja-….zip` de la [última versión](https://github.com/jnverbel/alforja/releases/latest) y abrirlo.
 2. Mover `Alforja.app` al disco donde se va a usar.
 3. Abrirla desde ahí. Al lado crea la carpeta «Alforja Datos», con todo el contenido.
 
