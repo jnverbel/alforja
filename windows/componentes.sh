@@ -14,7 +14,7 @@ bajar_lista "$RAIZ/windows/componentes.tsv"
 
 # Valkey no se publica para Windows. Se compila con MSYS2, que le da lo que espera de Linux.
 valkey() {
-  local huella; huella="$(shasum -a 256 "$D/valkey.tgz" | cut -d' ' -f1)"
+  local huella; huella="$(huella_de "$D/valkey.tgz")"
   [ "$(cat "$O/valkey/HUELLA" 2>/dev/null)" != "$huella" ] || return 0
   rm -rf "$O/valkey"; mkdir -p "$O/valkey"
   MSYSTEM=MSYS CHERE_INVOKING=1 "$MSYS2/usr/bin/bash" -lc '

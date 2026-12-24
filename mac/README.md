@@ -63,9 +63,9 @@ Alforja.app/Contents/MacOS/Alforja --sin-ventana
 
 ## Cómo funciona
 
-- **`app/`**: la app, en Rust con Tauri. Enciende cada programa en orden, lo reinicia si se cae y lo apaga al salir. Un proceso guardián apaga todo si la app se cierra a la fuerza.
-- **Motor** (`app/src/motor.rs` y `api.rs`): responde al panel como si fuera Docker, pero enciende programas de macOS. Por eso el panel casi no cambia frente al original.
-- **Panel** (`../admin`): el mismo del proyecto. Lo propio del Mac está en `admin/app/utils/native_runtime.ts` y solo se activa con `NOMAD_NATIVE=1`.
+- **`app/`**: la app, en Rust con Tauri, común con [Windows](../windows/README.md). Lo propio de cada sistema está en `app/src/sistema`. Enciende cada programa en orden, lo reinicia si se cae y lo apaga al salir. Un proceso guardián apaga todo si la app se cierra a la fuerza.
+- **Motor** (`app/src/motor.rs` y `api.rs`): responde al panel como si fuera Docker, pero enciende los programas incluidos. Por eso el panel casi no cambia frente al original.
+- **Panel** (`../admin`): el mismo del proyecto. Lo propio de la app está en `admin/app/utils/native_runtime.ts` y solo se activa con `NOMAD_NATIVE=1`.
 - **`componentes.tsv`**: programas incluidos, con versión y huella. Al cambiar una versión se cambia también en `motor.rs` y en `service_seeder.ts`; una prueba avisa si no coinciden.
 - **Puertos**: 48080 (panel), 48090 (biblioteca), 48306, 48333, 48334, 48379 y 48434. Solo aceptan conexiones del mismo Mac.
 - **Carpeta de trabajo**: `/private/tmp/project-nomad`, con enlaces hacia la app y los datos. Es fija para que las rutas guardadas sigan sirviendo aunque el disco cambie de nombre. Se borra al cerrar.

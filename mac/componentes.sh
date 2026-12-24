@@ -21,7 +21,7 @@ abrir pmtiles pmtiles.zip
 # Las descargas de estos cuatro no traen su licencia, y hay que entregarla con la app.
 for p in kiwix qdrant pmtiles ollama; do cp "$D/licencia-$p.txt" "$O/$p/LICENSE"; done
 
-HUELLA_VALKEY="$(shasum -a 256 "$D/valkey.tgz" | cut -d' ' -f1)"
+HUELLA_VALKEY="$(huella_de "$D/valkey.tgz")"
 if [ "$(cat "$O/valkey/HUELLA" 2>/dev/null)" != "$HUELLA_VALKEY" ]; then
   # Su Makefile no admite rutas con espacios, así que se compila en una carpeta temporal.
   T="$(mktemp -d /tmp/nomad-valkey.XXXXXX)"

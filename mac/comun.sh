@@ -3,17 +3,22 @@
 D="$C/descargas"; O="$C/componentes"
 mkdir -p "$D" "$O"
 
+huella_de() {
+  # macOS trae uno y Git para Windows el otro.
+  { command -v sha256sum > /dev/null && sha256sum "$1" || shasum -a 256 "$1"; } | cut -d' ' -f1
+}
+
 bajar() {
   local archivo="$1" huella="$2" url="$3"
   # Una descarga de otra versión se descarta.
-  if [ -f "$D/$archivo" ] && [ "$(shasum -a 256 "$D/$archivo" | cut -d' ' -f1)" != "$huella" ]; then
+  if [ -f "$D/$archivo" ] && [ "$(huella_de "$D/$archivo")" != "$huella" ]; then
     rm "$D/$archivo"
   fi
   if [ ! -f "$D/$archivo" ]; then
     curl -fsSL -C - --retry 5 --retry-all-errors --connect-timeout 20 --speed-limit 1000 --speed-time 30 -o "$D/$archivo.parcial" "$url"
     mv "$D/$archivo.parcial" "$D/$archivo"
   fi
-  [ "$(shasum -a 256 "$D/$archivo" | cut -d' ' -f1)" = "$huella" ] || {
+  [ "$(huella_de "$D/$archivo")" = "$huella" ] || {
     echo "Error: $archivo no coincide con su huella" >&2; return 1; }
 }
 

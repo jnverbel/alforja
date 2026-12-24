@@ -7,7 +7,7 @@ Cambios: Copyright 2026 Inversiones Nupa SAS, publicados con la misma [licencia]
 ## Qué cambió
 
 - Nombre, logo e íconos.
-- App nativa para Mac, sin Docker, en la carpeta `mac`.
+- App nativa para Mac y Windows, sin Docker, en las carpetas `mac` y `windows`.
 - Panel en español e inglés.
 - Descarga de todo el contenido con un botón, en un disco externo.
 - Se quitaron los paquetes de videos de creadores: su licencia no permite repartirlos en otras versiones.
