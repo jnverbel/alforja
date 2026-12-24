@@ -6,6 +6,7 @@ El texto completo de cada licencia viene dentro de la app, en `Alforja.app/Conte
 |---|---|---|
 | Panel, de Project NOMAD | Apache 2.0 | Modificado: [cambios](../CAMBIOS.md) |
 | Kiwix 3.8.1 (con libkiwix 14.1.1 y libzim 9.4.0) | GPL 3.0 | [kiwix-tools](https://github.com/kiwix/kiwix-tools/tree/3.8.1), [libkiwix](https://github.com/kiwix/libkiwix/tree/14.1.1), [libzim](https://github.com/openzim/libzim/tree/9.4.0) |
+| libzim 9.8.2, en el lector del panel | GPL 2.0 o posterior | [libzim](https://github.com/openzim/libzim/tree/9.8.2), [node-libzim](https://github.com/openzim/node-libzim/tree/v4.7.0) |
 | MySQL 8.4.10 | GPL 2.0 | [mysql-server](https://github.com/mysql/mysql-server/tree/mysql-8.4.10) |
 | Valkey 9.2.2 | BSD de 3 cláusulas | [valkey](https://github.com/valkey-io/valkey/tree/9.2.2) |
 | Node 22.23.5 | MIT y otras | [node](https://github.com/nodejs/node/tree/v22.23.5) |

@@ -97,6 +97,15 @@ async function cerrado() {
 const servicios = async () => new Map((await pedir('/api/system/services')).map((s) => [s.service_name, s]))
 const accion = (service_name, action) => pedir('/api/system/services/affect', { json: { service_name, action } })
 
+async function datosDelEquipo(cual, tope) {
+  const inicio = Date.now()
+  const datos = await pedir('/api/system/info')
+  const segundos = (Date.now() - inicio) / 1000
+  console.log(`  datos del equipo, ${cual}: ${segundos} s`)
+  assert.ok(segundos < tope, `los datos del equipo tardaron ${segundos} s ${cual}`)
+  return datos
+}
+
 async function preguntarAlModelo() {
   const r = await pedir('/api/ollama/chat', {
     json: { model: MODELO, stream: false, think: false, messages: [{ role: 'user', content: 'Responde solo con la palabra: hola' }] },
@@ -164,13 +173,10 @@ pasos.primera = [
     await enBiblioteca('el libro de muestra, después de actualizar la lista,')
   }],
   ['muestra los datos del equipo', async () => {
-    // El índice de PowerShell se prepara en segundo plano al abrir.
-    await esperar('el índice de consultas', () => existsSync(join(DATOS, 'casa', 'indice-powershell')), 180)
-    const inicio = Date.now()
-    const i = await pedir('/api/system/info')
-    const segundos = (Date.now() - inicio) / 1000
-    console.log(`  tardó ${segundos} s`)
-    assert.ok(segundos < 15, `tardó ${segundos} s`)
+    // La primera vez Windows arma un índice y depende del equipo; lo que no puede pasar es que
+    // lo arme de nuevo en cada consulta.
+    const i = await datosDelEquipo('la primera vez', 60)
+    await datosDelEquipo('la segunda', 5)
     console.log(`  ${i.os?.distro} · ${i.cpu?.brand} · ${i.fsSize?.[0]?.type} · ${i.gpuHealth?.status}`)
     assert.equal(i.fsSize[0].type, 'NTFS')
     assert.ok(i.fsSize[0].size > 1e9)
@@ -232,6 +238,8 @@ pasos.primera = [
 pasos.segunda = [
   ['conserva los datos con otra letra de disco', async () => {
     consola = await encender()
+    await datosDelEquipo('al reabrir', 15)
+    await datosDelEquipo('la segunda', 5)
     await enBiblioteca('el libro de muestra')
     assert.ok((await pedir('/api/maps/regions')).files.some((f) => /mc/i.test(f.name)))
     await esperar('la IA', async () => (await fetch('http://127.0.0.1:48434/api/version')).ok, 90)
